@@ -672,13 +672,12 @@
 		<!-- 标题 -->
 		<div class="row">
 			<div class="col-md-12">
-				<h1>FingerDeviceDemo</h1>
+				<h1>FingerDeviceDemo {{ APP_PATH }}</h1>
 			</div>
 		</div>
 		<!-- 按钮 -->
 		<div class="row">
 			<div class="col-md-2 col-md-offset-10">
-			    
 			  <label class="col-xs-3">select device</label>  
               <select id="deviceSelect"  class="textbox combo" name="distribute_type" style="width: 180px; height: 35px;">						
                 								
@@ -742,6 +741,8 @@
 		var totalRecord,currentPage;
 		// 1. 页面加载成功之后直接发送 ajax 请求得到 分页数据
 		//页面加载完成之后，直接发送ajax 请求，去首页
+         var APP_PATH = "{{ APP_PATH }}";
+
 		$(function(){
 			$('.date').datetimepicker({
 			    format: 'yyyy-mm-dd',
@@ -757,7 +758,7 @@
 		
 		function to_page(pn){
 			$.ajax({
-				url:"${APP_PATH}/emps",
+				url:"{{ APP_PATH }}"+"/emps",
 				data:"pn="+pn,
 				type:"GET",
 				success:function(result){
@@ -783,7 +784,7 @@
 				var numTd = $("<td></td>").append(i++);
 				var empIdTd = $("<td></td>").append(item.enrollId);
 				var empNameTd = $("<td></td>").append(item.name);
-				var empImageTd = $("<td></td>").append( "<img style='width:60px; height:60px;' src='"+"${APP_PATH}/img/"+item.imagePath+"'/>");
+				var empImageTd = $("<td></td>").append( "<img style='width:60px; height:60px;' src='"+"{{ APP_PATH }}"+"/img/"+item.imagePath+"'/>");
 				var rollId = $("<td></td>").append("General Staff");
 				
 				var uploadBtu = $("<button></button>").addClass("btn btn-info btn-sm upload_btu")
@@ -871,7 +872,7 @@
 		//获取设备信息
 		function getDevice() {
 			$.ajax({
-				url:"${APP_PATH}/device",
+				url:"{{ APP_PATH }}"+"/device",
 				type:"GET",
 				success:function(result){
 					$.each(result.extend.device, function(){
@@ -888,7 +889,7 @@
 		
 		function getEnrollId() {
 			$.ajax({
-				url:"${APP_PATH}/enrollInfo",
+				url:"{{ APP_PATH }}"+"/enrollInfo",
 				type:"GET",
 				success:function(result){
 					$.each(result.extend.enrollInfo, function(){
@@ -1012,7 +1013,7 @@
 				if(confirm("do you want to open the door？")){
 					//确认，发送ajax请求，删除
 					$.ajax({
-						url:"${APP_PATH}/openDoor?doorNum="+doorNum+"&&deviceSn="+deviceSn,
+						url:"{{ APP_PATH }}"+"/openDoor?doorNum="+doorNum+"&&deviceSn="+deviceSn,
 						type:"GET",
 						success:function(result){
 							alert(result.msg);
@@ -1036,7 +1037,7 @@
 				if(confirm("do you want to collect the user lock info？")){
 					//确认，发送ajax请求，删除
 					$.ajax({
-						url:"${APP_PATH}/geUSerLock?enrollId="+enrollId+"&&deviceSn="+deviceSn,
+						url:"{{ APP_PATH }}"+"/geUSerLock?enrollId="+enrollId+"&&deviceSn="+deviceSn,
 						type:"GET",
 						success:function(result){
 							alert(result.msg);
@@ -1059,7 +1060,7 @@
 				if(confirm("do you want to get device lock info？")){
 					//确认，发送ajax请求，删除
 					$.ajax({
-						url:"${APP_PATH}/getDevLock?deviceSn="+deviceSn,
+						url:"{{ APP_PATH }}"+"/getDevLock?deviceSn="+deviceSn,
 						type:"GET",
 						success:function(result){
 							alert(result.msg);
@@ -1083,7 +1084,7 @@
 				if(confirm("do you want to clean admin？")){
 					//确认，发送ajax请求，删除
 					$.ajax({
-						url:"${APP_PATH}/cleanAdmin?deviceSn="+deviceSn,
+						url:"{{ APP_PATH }}"+"/cleanAdmin?deviceSn="+deviceSn,
 						type:"GET",
 						success:function(result){
 							alert(result.msg);
@@ -1107,7 +1108,7 @@
 			if(confirm("do you want to collect user list？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/sendWs?deviceSn="+deviceSn,
+					url:"{{ APP_PATH }}"+"/sendWs?deviceSn="+deviceSn,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -1129,7 +1130,7 @@
 			if(confirm("do you want to collect user detail？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/getUserInfo?deviceSn="+deviceSn,
+					url:"{{ APP_PATH }}"+"/getUserInfo?deviceSn="+deviceSn,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -1144,7 +1145,7 @@
 			if(confirm("do you want to send user info to device？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/setPersonToDevice?deviceSn="+deviceSn,
+					url:"{{ APP_PATH }}"+"/setPersonToDevice?deviceSn="+deviceSn,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -1161,7 +1162,7 @@
 			if(confirm("do you want to send user name to device？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/setUsernameToDevice?deviceSn="+deviceSn,
+					url:"{{ APP_PATH }}"+"/setUsernameToDevice?deviceSn="+deviceSn,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -1179,7 +1180,7 @@
 			if(confirm("do you want to init device？it will clean all info")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/initSystem?deviceSn="+deviceSn,
+					url:"{{ APP_PATH }}"+"/initSystem?deviceSn="+deviceSn,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -1195,7 +1196,7 @@
 		
     	var deviceSn=document.getElementById('deviceSelect').value;
     	alert("serial num"+deviceSn);
-    	window.location.href="${APP_PATH}/logRecords.jsp?deviceSn="+deviceSn;
+    	window.location.href="{{ APP_PATH }}"+"/logRecords.jsp?deviceSn="+deviceSn;
     	
 		
 	});
@@ -1212,7 +1213,7 @@
 		if(confirm("do you want to get device info？")){
 			//确认，发送ajax请求，删除
 			$.ajax({
-				url:"${APP_PATH}/getDeviceInfo?deviceSn="+deviceSn,
+				url:"{{ APP_PATH }}"+"/getDeviceInfo?deviceSn="+deviceSn,
 				type:"GET",
 				success:function(result){
 					alert(result.msg);
@@ -1227,7 +1228,7 @@
 		function getAccessDay(ele){
 			$(ele).empty();
 			$.ajax({
-				url:"${APP_PATH}/accessDays",
+				url:"{{ APP_PATH }}"+"/accessDays",
 				type:"GET",
 				success:function(result){
 					//console.log(result);
@@ -1278,7 +1279,7 @@
 			
 				//发送ajax请求，校验用户名是否可用
 				$.ajax({
-					url:"${APP_PATH}/checkuser",
+					url:"{{ APP_PATH }}"+"/checkuser",
 					type:"POST",
 					data:"empName="+empName,
 					success:function(result){
@@ -1314,7 +1315,7 @@
 			//1.判断之前的用户名校验是否成功，否则就不往下走
 			
 			$.ajax({
-				url:"${APP_PATH}/setAccessWeek",
+				url:"{{ APP_PATH }}"+"/setAccessWeek",
 				type:"POST",
 				data:$("#form1").serialize(),
 				success:function(result){
@@ -1343,7 +1344,7 @@
 			//1.判断之前的用户名校验是否成功，否则就不往下走
 			
 			$.ajax({
-				url:"${APP_PATH}/setAccessDay",
+				url:"{{ APP_PATH }}"+"/setAccessDay",
 				type:"POST",
 				data:$("#form2").serialize(),
 				success:function(result){
@@ -1372,7 +1373,7 @@
 			//1.判断之前的用户名校验是否成功，否则就不往下走
 			
 			$.ajax({
-				url:"${APP_PATH}/setLocckGroup",
+				url:"{{ APP_PATH }}"+"/setLocckGroup",
 				type:"POST",
 				data:$("#form3").serialize(),
 				success:function(result){
@@ -1399,7 +1400,7 @@
 			//1.判断之前的用户名校验是否成功，否则就不往下走
 			
 			$.ajax({
-				url:"${APP_PATH}/setUserLock",
+				url:"{{ APP_PATH }}"+"/setUserLock",
 				type:"POST",
 				data:$("#form4").serialize(),
 				success:function(result){
@@ -1429,7 +1430,7 @@
 			var backupNum=document.getElementById('backupNumSelect').value;
 			var deviceSn=document.getElementById('deviceSelect').value;
 			$.ajax({
-				url:"${APP_PATH}/setOneUser?enrollId="+empId+"&backupNum="+backupNum+"&deviceSn="+deviceSn,
+				url:"{{ APP_PATH }}"+"/setOneUser?enrollId="+empId+"&backupNum="+backupNum+"&deviceSn="+deviceSn,
 				type:"GET",
 				success:function(result){
 					 	 
@@ -1461,7 +1462,7 @@
 			var backupNum=document.getElementById('backupNumSelect1').value;
 			var deviceSn=document.getElementById('deviceSelect').value;
 			$.ajax({
-				url:"${APP_PATH}/sendGetUserInfo?enrollId="+empId+"&backupNum="+backupNum+"&deviceSn="+deviceSn,
+				url:"{{ APP_PATH }}"+"/sendGetUserInfo?enrollId="+empId+"&backupNum="+backupNum+"&deviceSn="+deviceSn,
 				type:"GET",
 				success:function(result){
 					 	 
@@ -1485,7 +1486,7 @@
 		//获取员工信息
 		function getEmp(id){
 			$.ajax({
-				url:"${APP_PATH}/emp/"+id,
+				url:"{{ APP_PATH }}"+"/emp/"+id,
 				type:"GET",
 				success:function(result){
 					//console.log(result);
@@ -1512,7 +1513,7 @@
 				//发送ajax请求，更新员工信息
 				
 				$.ajax({
-					url:"${APP_PATH}/emp/"+$(this).attr("edit-id"),
+					url:"{{ APP_PATH }}"+"/emp/"+$(this).attr("edit-id"),
 					type:"PUT",
 					data:$("#empUpdateModal form").serialize(),
 					success:function(result){
@@ -1543,9 +1544,9 @@
 			//alert(empName);
 			if(confirm("are you sure delete number【"+empId +"】 staff？")){
 				//确认，发送ajax请求，删除
-				alert("发送"+"${APP_PATH}/deletePersonFromDEvice");
+				alert("发送"+"{{ APP_PATH }}"+"/deletePersonFromDEvice");
 				$.ajax({
-					url:"${APP_PATH}/deletePersonFromDevice?enrollId="+$(this).attr("delete-id")+"&deviceSn="+deviceSn,
+					url:"{{ APP_PATH }}"+"/deletePersonFromDevice?enrollId="+$(this).attr("delete-id")+"&deviceSn="+deviceSn,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -1577,7 +1578,7 @@
 			/* if(confirm("确认下发【"+empId +"】号员工吗？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/setOneUser?enrollId="+$(this).attr("upload-id")+"&&deviceSn="+deviceSn,
+					url:"{{ APP_PATH }}"+"/setOneUser?enrollId="+$(this).attr("upload-id")+"&&deviceSn="+deviceSn,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -1622,7 +1623,7 @@
 			} else if(confirm("confirm【"+empNames+"】staff num？")){
 				//发送ajax请求并删除
 				 $.ajax({
-					url:"${APP_PATH}/emp/"+delidstr,
+					url:"{{ APP_PATH }}"+"/emp/"+delidstr,
 					type:"DELETE",
 					success:function(result){
 						alert(result.msg);

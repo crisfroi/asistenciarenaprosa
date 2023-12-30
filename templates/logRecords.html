@@ -19,10 +19,10 @@
 	以/开头的相对路径，找资源，会以服务器路径为基准，不会出问题
  -->
 <!-- 引入jQuery -->
-<script type="text/javascript" src="${APP_PATH}/static/js/jquery-1.12.4.min.js"></script>
+<script type="text/javascript" src="{{ APP_PATH }}"+"/static/js/jquery-1.12.4.min.js"></script>
 <!-- 引入样式 -->
-<link href="${APP_PATH}/static/bootstrap-3.3.7-dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="${APP_PATH}/static/bootstrap-3.3.7-dist/js/bootstrap.min.js"></script>
+<link href="{{ APP_PATH }}"+"/static/bootstrap-3.3.7-dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="{{ APP_PATH }}"+"/static/bootstrap-3.3.7-dist/js/bootstrap.min.js"></script>
 </head>
 <body>
 
@@ -201,7 +201,7 @@
 		
 		function to_page(pn){
 			$.ajax({
-				url:"${APP_PATH}/records",
+				url:"{{ APP_PATH }}"+"/records",
 				data:"pn="+pn,
 				type:"GET",
 				success:function(result){
@@ -232,7 +232,7 @@
 				var eventTd = $("<td></td>").append(item.event);	
 				var deviceTd = $("<td></td>").append(item.deviceSerialNum);
 				var temperature = $("<td></td>").append(item.temperature);
-				var image = $("<td></td>").append( "<img style='width:60px; height:60px;' src='"+"${APP_PATH}/img/"+item.image+"'/>");
+				var image = $("<td></td>").append( "<img style='width:60px; height:60px;' src='"+"{{ APP_PATH }}"+"/img/"+item.image+"'/>");
 				//append方法执行完后仍返回原来的元素
 				$("<tr></tr>").append(numTd)
 					.append(empIdTd)
@@ -336,7 +336,7 @@
 			if(confirm("do you want to collect punch record？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/getAllLog?deviceSn="+device,
+					url:"{{ APP_PATH }}"+"/getAllLog?deviceSn="+device,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -358,7 +358,7 @@
 			if(confirm("do you want to collect punch record？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/getNewLog?deviceSn="+device,
+					url:"{{ APP_PATH }}"+"/getNewLog?deviceSn="+device,
 					type:"GET",
 					success:function(result){
 						alert(result.msg);
@@ -380,7 +380,7 @@
 		function getDepts(ele){
 			$(ele).empty();
 			$.ajax({
-				url:"${APP_PATH}/depts",
+				url:"{{ APP_PATH }}"+"/depts",
 				type:"GET",
 				success:function(result){
 					//console.log(result);
@@ -444,7 +444,7 @@
 			
 				//发送ajax请求，校验用户名是否可用
 				$.ajax({
-					url:"${APP_PATH}/checkuser",
+					url:"{{ APP_PATH }}"+"/checkuser",
 					type:"POST",
 					data:"empName="+empName,
 					success:function(result){
@@ -486,7 +486,7 @@
 				return false;
 			} 
 			$.ajax({
-				url:"${APP_PATH}/emp",
+				url:"{{ APP_PATH }}"+"/emp",
 				type:"POST",
 				data:$("#empAddModal form").serialize(),
 				success:function(result){
@@ -534,7 +534,7 @@
 		//获取员工信息
 		function getEmp(id){
 			$.ajax({
-				url:"${APP_PATH}/emp/"+id,
+				url:"{{ APP_PATH }}"+"/emp/"+id,
 				type:"GET",
 				success:function(result){
 					//console.log(result);
@@ -561,7 +561,7 @@
 				//发送ajax请求，更新员工信息
 				
 				$.ajax({
-					url:"${APP_PATH}/emp/"+$(this).attr("edit-id"),
+					url:"{{ APP_PATH }}"+"/emp/"+$(this).attr("edit-id"),
 					type:"PUT",
 					data:$("#empUpdateModal form").serialize(),
 					success:function(result){
@@ -592,7 +592,7 @@
 			if(confirm("确认删除【"+empName +"】号员工吗？")){
 				//确认，发送ajax请求，删除
 				$.ajax({
-					url:"${APP_PATH}/emp/"+$(this).attr("delete-id"),
+					url:"{{ APP_PATH }}"+"/emp/"+$(this).attr("delete-id"),
 					type:"DELETE",
 					success:function(result){
 						alert(result.msg);
@@ -636,7 +636,7 @@
 			} else if(confirm("确认删除【"+empNames+"】号员工吗？")){
 				//发送ajax请求并删除
 				 $.ajax({
-					url:"${APP_PATH}/emp/"+delidstr,
+					url:"{{ APP_PATH }}"+"/emp/"+delidstr,
 					type:"DELETE",
 					success:function(result){
 						alert(result.msg);
