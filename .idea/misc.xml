@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="Black">
-    <option name="sdkName" value="boot" />
-  </component>
-  <component name="ProjectRootManager" version="2" project-jdk-name="boot" project-jdk-type="Python SDK" />
+  <component name="ProjectRootManager" version="2" project-jdk-name="flask (3)" project-jdk-type="Python SDK" />
 </project>
