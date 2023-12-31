@@ -1,10 +1,39 @@
+
+
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+
 from app import db
-
 class Device(db.Model):
-    def __init__(self, id=None, serial_num=None, status=None):
-        self.id = id
-        self.serial_num = serial_num if serial_num is not None else None
-        self.status = status
+    id = db.Column(db.Integer, primary_key=True)
+    serial_num = db.Column(db.String(80), unique=True, nullable=False)
+    status = db.Column(db.Integer, nullable=False)
 
-    def __str__(self):
-        return f"Device [id={self.id}, serialNum={self.serial_num}, status={self.status}]"
+    def __repr__(self):
+        return '<Device %r>' % self.serial_num
+
+# 插入新的设备
+def insert_device(serial_num, status):
+    device = Device(serial_num=serial_num, status=status)
+    db.session.add(device)
+    db.session.commit()
+
+# 查询所有设备
+def get_all_devices():
+    return Device.query.all()
+
+# 根据主键查询设备
+def get_device_by_id(id):
+    return Device.query.get(id)
+
+# 根据序列号查询设备
+def get_device_by_serial_num(serial_num):
+    return Device.query.filter_by(serial_num=serial_num).first()
+
+# 更新设备信息
+def update_device(id, serial_num, status):
+    device = Device.query.get(id)
+    if device:
+        device.serial_num = serial_num
+        device.status = status
+        db.session.commit()
