@@ -16,8 +16,11 @@ def index():  # put application's code here
 from flask import Flask, jsonify
 from Models.Device import Device, insert_device, get_all_devices, get_device_by_id, get_device_by_serial_num, update_device
 @app.route('/device', methods=['POST'])
-def create_device(serial_num, status):
-    # 这里假设您已经从请求中获取了 serial_num 和 status
+def create_device():
+
+    data = request.get_json()  # Get data from JSON body
+    serial_num = data.get('serial_num')
+    status = data.get('status')
     insert_device(serial_num, status)
     return jsonify({"message": "Device created successfully."}), 201
 
