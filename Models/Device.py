@@ -9,10 +9,10 @@ class Device(db.Model):
     serial_num = db.Column(db.String(80), unique=True, nullable=False)
     status = db.Column(db.Integer, nullable=False)
 
-    def __repr__(self):
-        return '<Device %r>' % self.serial_num
+    def __str__(self):
+        return "Device [id={}, serialNum={}, status={}]".format(self.id, self.serial_num, self.status)
 
-# 插入新的设备
+    # 插入新的设备
 def insert_device(serial_num, status):
     device = Device(serial_num=serial_num, status=status)
     db.session.add(device)

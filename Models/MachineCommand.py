@@ -1,21 +1,85 @@
 from datetime import datetime
+from app import db
+# class MachineCommand:
+#     def __init__(self, id=None, serial=None, name=None, content=None,
+#                  status=None, send_status=None, err_count=None,
+#                  run_time=None, gmt_crate=None, gmt_modified=None):
+#         self.id = id
+#         self.serial = serial if serial is not None else None
+#         self.name = name if name is not None else None
+#         self.content = content if content is not None else None
+#         self.status = status
+#         self.send_status = send_status
+#         self.err_count = err_count
+#         self.run_time = run_time  # should be a datetime object
+#         self.gmt_crate = gmt_crate  # should be a datetime object
+#         self.gmt_modified = gmt_modified  # should be a datetime object
+#
+#     def __str__(self):
+#         return f"MachineCommand [id={self.id}, serial={self.serial}, name={self.name}, content={self.content}, " \
+#                f"status={self.status}, sendStatus={self.send_status}, errCount={self.err_count}, runTime={self.run_time}, " \
+#                f"gmtCrate={self.gmt_crate}, gmtModified={self.gmt_modified}]"
 
-class MachineCommand:
-    def __init__(self, id=None, serial=None, name=None, content=None,
-                 status=None, send_status=None, err_count=None,
-                 run_time=None, gmt_crate=None, gmt_modified=None):
-        self.id = id
-        self.serial = serial if serial is not None else None
-        self.name = name if name is not None else None
-        self.content = content if content is not None else None
-        self.status = status
-        self.send_status = send_status
-        self.err_count = err_count
-        self.run_time = run_time  # should be a datetime object
-        self.gmt_crate = gmt_crate  # should be a datetime object
-        self.gmt_modified = gmt_modified  # should be a datetime object
+#
+# from flask import Flask
+# from flask_sqlalchemy import SQLAlchemy
+#
+# app = Flask(__name__)
+# app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:////tmp/test.db'  # 需要修改为您的数据库连接
+# db = SQLAlchemy(app)
+
+
+class MachineCommand(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    serial = db.Column(db.String(80), nullable=False)
+    name = db.Column(db.String(80), nullable=False)
+    content = db.Column(db.String(255), nullable=False)
+    status = db.Column(db.Integer, nullable=False)
+    send_status = db.Column(db.Integer, nullable=False)
+    err_count = db.Column(db.Integer, nullable=False)
+    run_time = db.Column(db.DateTime, nullable=False)
+    gmt_crate = db.Column(db.DateTime, nullable=False)
+    gmt_modified = db.Column(db.DateTime, nullable=False)
 
     def __str__(self):
         return f"MachineCommand [id={self.id}, serial={self.serial}, name={self.name}, content={self.content}, " \
                f"status={self.status}, sendStatus={self.send_status}, errCount={self.err_count}, runTime={self.run_time}, " \
                f"gmtCrate={self.gmt_crate}, gmtModified={self.gmt_modified}]"
+
+    # 插入数据
+
+
+def insert_machine_command(machine_command):
+    db.session.add(machine_command)
+    db.session.commit()
+
+
+# 查询数据
+def select_machine_command_by_id(id):
+    return MachineCommand.query.get(id)
+
+
+# 删除数据
+def delete_machine_command_by_id(id):
+    machine_command = select_machine_command_by_id(id)
+    db.session.delete(machine_command)
+    db.session.commit()
+
+
+# 更新数据
+def update_machine_command_by_id(id, **kwargs):
+    machine_command = select_machine_command_by_id(id)
+    for key, value in kwargs.items():
+        setattr(machine_command, key, value)
+    db.session.commit()
+
+
+# 查找待处理的命令
+def find_pending_command(send_status, serial):
+    def find_pending_command(send_status, serial):
+        return MachineCommand.query.filter(
+            MachineCommand.status == 0,
+            MachineCommand.send_status == send_status,
+            MachineCommand.serial == serial,
+            MachineCommand.err_count != 3
+        ).all()
