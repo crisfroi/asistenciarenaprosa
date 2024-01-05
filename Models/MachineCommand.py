@@ -30,6 +30,7 @@ from app import db
 
 
 class MachineCommand(db.Model):
+    __tablename__ = 'machine_command'
     id = db.Column(db.Integer, primary_key=True)
     serial = db.Column(db.String(80), nullable=False)
     name = db.Column(db.String(80), nullable=False)

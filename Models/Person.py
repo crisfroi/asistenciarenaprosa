@@ -26,10 +26,11 @@ def insert_person(person):
 
 
 # 查询数据
+def select_all():
+    return Person.query.all()
+
 def select_person_by_id(id):
     return Person.query.get(id)
-
-
 # 删除数据
 def delete_person_by_id(id):
     person = select_person_by_id(id)

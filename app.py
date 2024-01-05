@@ -1,24 +1,35 @@
 import uuid
-
-from flask import Flask,request
+import  jsons
+from flask import Flask, request, jsonify
 from  flask import render_template
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
-
+import os
+from werkzeug.utils import secure_filename
+import base64
+os.environ["FLASK_ENV"] = "development"
+os.environ["FLASK_DEBUG"] = "1"
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:admin.sun@121.40.201.85/fingerprint'
 db = SQLAlchemy(app)
 
 @app.route('/')
 def index():  # put application's code here
-    APP_PATH = request.base_url
-
+    print(os.environ["FLASK_ENV"])
+    APP_PATH =  request.base_url[:-1]
+    print(APP_PATH)
     return render_template("index.html", APP_PATH=APP_PATH)
 
 
-from flask import Flask, jsonify
+@app.route('/a')
+def index2():
+    data = {'key1': 'value1', 'key2': 'value2'}
+
+    # 使用jsonify函数将data转换为JSON格式并返回
+    return jsonify(data)
+
 from Models.Device import Device, insert_device, get_all_devices, get_device_by_id, get_device_by_serial_num, update_device
-from Models.Person import Person, insert_person, select_person_by_id, delete_person_by_id, update_person_by_id
+from Models.Person import Person, insert_person, select_person_by_id, delete_person_by_id, update_person_by_id,select_all
 from Models.MachineCommand import MachineCommand, insert_machine_command, select_machine_command_by_id
 from Models.EnrollInfo import EnrollInfo, insert_enroll_info, get_all_enroll_info
 from Models.AccessDay import AccessDay, insert_access_day
@@ -26,6 +37,7 @@ from Models.AccessWeek import AccessWeek, insert_access_week
 from Models.LockGroup import LockGroup
 from Models.UserLock import UserLock
 from Models.Records import Record, insert_record
+from Models.Msg import Msg
 @app.route('/device', methods=['POST'])
 def create_device():
 
@@ -34,6 +46,13 @@ def create_device():
     status = data.get('status')
     insert_device(serial_num, status)
     return jsonify({"message": "Device created successfully."}), 201
+@app.route('/device', methods=['GET'])
+def get_all_device():
+    print("get all device")
+    device_list = get_all_devices()
+    device_list = [device.to_dict() for device in device_list]  # Convert each Device to a dictionary
+    return jsons.dump(Msg.success().add("device", device_list))
+
 
 @app.route('/devices', methods=['GET'])
 def fetch_devices():
@@ -65,8 +84,8 @@ def update_existing_device(id,serial_num, status):
 
 
 @app.route('/enrollInfo', methods=['GET'])
-def get_all_enroll_info():
-    enroll_info = Person.query.all()
+def get_all_enrollinfo():
+    enroll_info = get_all_enroll_info() # Person.query.all()
     return jsonify(success=True, enrollInfo=[str(person) for person in enroll_info])
 
 
@@ -92,14 +111,7 @@ def send_ws():
 
     return jsonify(success=True)
 
-import  os
 
-from flask import Flask, request, jsonify
-from werkzeug.utils import secure_filename
-# from services import PersonService, EnrollInfoService
-import uuid
-import os
-import base64
 
 
 
@@ -223,7 +235,6 @@ def get_device_info():
 
 
 
-app = Flask(__name__)
 
 
 @app.route('/setOneUser', methods=['GET'])
@@ -326,12 +337,12 @@ def set_user_lock():
     UserLock.set_user_lock(user_lock, user_lock['starttime'], user_lock['endtime'])
     return jsonify(success=True)
 
-
+from Models.Page import PageInfo
 @app.route('/emps', methods=['GET'])
 def get_all_person_from_db():
     pn = request.args.get('pn', default=1, type=int)
-    person_list = Person.select_all()
-    enroll_list = EnrollInfo.select_all()
+    person_list = select_all()
+    enroll_list = get_all_enroll_info()  #EnrollInfo.select_all()
     emps = []
     for person in person_list:
         for enroll_info in enroll_list:
@@ -340,10 +351,12 @@ def get_all_person_from_db():
                     'enrollId': person.id,
                     'admin': person.roll_id,
                     'name': person.name,
-                    'imagePath': enroll_info.image_path
+                    'imagePath': enroll_info.imagepath
                 })
-    return jsonify(success=True, pageInfo={'emps': emps, 'pn': pn})  # you'll need to implement your own paging
-
+    page=PageInfo(emps,5)
+    # return jsons.dump(success=True, pageInfo={'emps': emps, 'pn': pn})  # you'll need to implement your own paging
+    return jsons.dump(Msg.success().add("pageInfo", page))
+#Msg.success().add("device", device_list)
 
 @app.route('/records', methods=['GET'])
 def get_all_log_from_db():
@@ -411,4 +424,4 @@ def clean_admin():
 # python.exe -m flask run --port=7700
 
 if __name__ == '__main__':
-    app.run(debug=True,port=7700,host="0.0.0.0")
+    app.run(debug=True)

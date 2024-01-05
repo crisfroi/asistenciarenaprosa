@@ -12,6 +12,12 @@ class Device(db.Model):
     def __str__(self):
         return "Device [id={}, serialNum={}, status={}]".format(self.id, self.serial_num, self.status)
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'serialNum': self.serial_num,
+            'status': self.status
+        }
     # 插入新的设备
 def insert_device(serial_num, status):
     device = Device(serial_num=serial_num, status=status)

@@ -1,13 +1,13 @@
-class EnrollInfo:
-    def __init__(self, id=None, enroll_id=None, backupnum=None, image_path=None, signatures=None):
-        self.id = id
-        self.enroll_id = enroll_id
-        self.backupnum = backupnum
-        self.image_path = image_path
-        self.signatures = signatures if signatures is not None else None
-
-    def __str__(self):
-        return f"EnrollInfo [id={self.id}, enrollId={self.enroll_id}, backupnum={self.backupnum}, imagePath={self.image_path}, signatures={self.signatures}]"
+# class EnrollInfo:
+#     def __init__(self, id=None, enroll_id=None, backupnum=None, image_path=None, signatures=None):
+#         self.id = id
+#         self.enroll_id = enroll_id
+#         self.backupnum = backupnum
+#         self.image_path = image_path
+#         self.signatures = signatures if signatures is not None else None
+#
+#     def __str__(self):
+#         return f"EnrollInfo [id={self.id}, enrollId={self.enroll_id}, backupnum={self.backupnum}, imagePath={self.image_path}, signatures={self.signatures}]"
 from app import db
 #
 # from sqlalchemy import create_engine, Column, Integer, String, Text
@@ -46,10 +46,11 @@ def insert_enroll_info(enroll_id, backupnum, imagepath, signatures):
 
 
 # 查询所有记录
+# def get_all_enroll_info():
+#     session = db.Session()
+#     return session.query(EnrollInfo).all()
 def get_all_enroll_info():
-    session = db.Session()
-    return session.query(EnrollInfo).all()
-
+    return EnrollInfo.query.all()
 
 # 根据主键查询记录
 def get_enroll_info_by_id(id):
