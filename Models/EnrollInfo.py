@@ -35,15 +35,27 @@ class EnrollInfo(db.Model):
                                                                                                     self.imagepath,
                                                                                                     self.signatures)
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "enroll_id": self.enroll_id,
+            "backupnum": self.backupnum,
+            "imagepath": self.imagepath,
+            "signatures": self.signatures
+        }
     # 插入新的记录
 
 
-def insert_enroll_info(enroll_id, backupnum, imagepath, signatures):
-    info = EnrollInfo(enroll_id=enroll_id, backupnum=backupnum, imagepath=imagepath, signatures=signatures)
-    session = db.Session()
-    session.add(info)
-    session.commit()
+# def insert_enroll_info(enroll_id, backupnum, imagepath, signatures):
+#     info = EnrollInfo(enroll_id=enroll_id, backupnum=backupnum, imagepath=imagepath, signatures=signatures)
 
+#     db.ession.add(info)
+#     db.ession.commit()
+def insert_enroll_info(**info):
+    info = EnrollInfo(**info)
+
+    db.session.add(info)
+    db.session.commit()
 
 # 查询所有记录
 # def get_all_enroll_info():
@@ -54,33 +66,33 @@ def get_all_enroll_info():
 
 # 根据主键查询记录
 def get_enroll_info_by_id(id):
-    session = db.Session()
-    return session.query(EnrollInfo).get(id)
+
+    return db.session.query(EnrollInfo).get(id)
 
 
 # 根据enroll_id查询记录
 def get_enroll_info_by_enroll_id(enroll_id):
-    session = db.Session()
-    return session.query(EnrollInfo).filter_by(enroll_id=enroll_id).first()
+
+    return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id).first()
 
 
 # 更新记录
 def update_enroll_info(id, enroll_id, backupnum, imagepath, signatures):
-    session = db.Session()
-    info = session.query(EnrollInfo).get(id)
+
+    info = db.session.query(EnrollInfo).get(id)
     if info:
         info.enroll_id = enroll_id
         info.backupnum = backupnum
         info.imagepath = imagepath
         info.signatures = signatures
-        session.commit()
+        db.session.commit()
 
     # 删除记录
 
 
 def delete_enroll_info(id):
-    session = db.Session()
-    info = session.query(EnrollInfo).get(id)
+
+    info = db.session.query(EnrollInfo).get(id)
     if info:
-        session.delete(info)
-        session.commit()
+        db.session.delete(info)
+        db.session.commit()

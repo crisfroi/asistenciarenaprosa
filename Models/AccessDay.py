@@ -74,17 +74,17 @@ class AccessDay(db.Model):
         }
 # 查询记录
 def get_access_day_by_id(id):
-    session = db.Session()
-    return session.query(AccessDay).get(id)
+
+    return db.session.query(AccessDay).get(id)
 
 
 # 删除记录
 def delete_access_day(id):
-    session = db.Session()
-    access_day = session.query(AccessDay).get(id)
+
+    access_day = db.session.query(AccessDay).get(id)
     if access_day:
-        session.delete(access_day)
-        session.commit()
+        db.session.delete(access_day)
+        db.session.commit()
 
     # 获取所有记录
 
@@ -96,16 +96,16 @@ def get_all_access_days():
 
 # 插入记录
 def insert_access_day(access_day):
-    session = db.Session()
-    session.add(access_day)
-    session.commit()
+
+    db.session.add(access_day)
+    db.session.commit()
 
 
 # 更新记录
 def update_access_day(id, serial, name, start_time1, end_time1, start_time2, end_time2, start_time3, end_time3,
                       start_time4, end_time4, start_time5, end_time5):
-    session = db.Session()
-    access_day = session.query(AccessDay).get(id)
+
+    access_day = db.session.query(AccessDay).get(id)
     if access_day:
         access_day.serial = serial
         access_day.name = name
@@ -119,4 +119,4 @@ def update_access_day(id, serial, name, start_time1, end_time1, start_time2, end
         access_day.end_time4 = end_time4
         access_day.start_time5 = start_time5
         access_day.end_time5 = end_time5
-        session.commit()
+        db.session.commit()

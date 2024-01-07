@@ -50,37 +50,37 @@ class AccessWeek(db.Model):
 
 # 查询记录
 def get_access_week_by_id(id):
-    session = db.Session()
-    return session.query(AccessWeek).get(id)
+
+    return db.session.query(AccessWeek).get(id)
 
 
 # 删除记录
 def delete_access_week(id):
-    session = db.Session()
-    access_week = session.query(AccessWeek).get(id)
+
+    access_week = db.session.query(AccessWeek).get(id)
     if access_week:
-        session.delete(access_week)
-        session.commit()
+        db.session.delete(access_week)
+        db.session.commit()
 
     # 获取所有记录
 
 
 def get_all_access_weeks():
-    session = db.Session()
-    return session.query(AccessWeek).all()
+
+    return db.session.query(AccessWeek).all()
 
 
 # 插入记录
 def insert_access_week(access_week):
-    session = db.Session()
-    session.add(access_week)
-    session.commit()
+
+    db.session.add(access_week)
+    db.session.commit()
 
 
 # 更新记录
 def update_access_week(id, serial, name, monday, tuesday, wednesday, thursday, friday, saturday, sunday):
-    session = db.Session()
-    access_week = session.query(AccessWeek).get(id)
+
+    access_week = db.session.query(AccessWeek).get(id)
     if access_week:
         access_week.serial = serial
         access_week.name = name
@@ -91,4 +91,4 @@ def update_access_week(id, serial, name, monday, tuesday, wednesday, thursday, f
         access_week.friday = friday
         access_week.saturday = saturday
         access_week.sunday = sunday
-        session.commit()
+        db.session.commit()

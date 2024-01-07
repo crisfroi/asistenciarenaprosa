@@ -20,7 +20,8 @@ class Person(db.Model):
     # 插入数据
 
 
-def insert_person(person):
+def insert_person(**person):
+    person = Person(**person)
     db.session.add(person)
     db.session.commit()
 
