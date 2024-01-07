@@ -56,6 +56,22 @@ class AccessDay(db.Model):
                f"startTime4={self.start_time4}, endTime4={self.end_time4}, " \
                f"startTime5={self.start_time5}, endTime5={self.end_time5}]"
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'serial': self.serial,
+            'name': self.name,
+            'startTime1': self.start_time1,
+            'endTime1': self.end_time1,
+            'startTime2': self.start_time2,
+            'endTime2': self.end_time2,
+            'startTime3': self.start_time3,
+            'endTime3': self.end_time3,
+            'startTime4': self.start_time4,
+            'endTime4': self.end_time4,
+            'startTime5': self.start_time5,
+            'endTime5': self.end_time5
+        }
 # 查询记录
 def get_access_day_by_id(id):
     session = db.Session()
@@ -74,8 +90,8 @@ def delete_access_day(id):
 
 
 def get_all_access_days():
-    session = db.Session()
-    return session.query(AccessDay).all()
+    return AccessDay.query.all()
+
 
 
 # 插入记录

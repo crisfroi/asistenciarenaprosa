@@ -7,12 +7,22 @@ from datetime import datetime
 import os
 from werkzeug.utils import secure_filename
 import base64
+
+from config.readConf import readConf
+from flask_sock import Sock
+
 os.environ["FLASK_ENV"] = "development"
 os.environ["FLASK_DEBUG"] = "1"
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:admin.sun@121.40.201.85/fingerprint'
+sock = Sock(app)
+readConf_=readConf()
+url=readConf_.GetDBParam()
+print(url)
+# app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:admin.sun@121.40.201.85/fingerprint'
+app.config['SQLALCHEMY_DATABASE_URI'] = url
 db = SQLAlchemy(app)
 
+#-----------web 处理开始---------------------------------------------
 @app.route('/')
 def index():  # put application's code here
     print(os.environ["FLASK_ENV"])
@@ -32,11 +42,11 @@ from Models.Device import Device, insert_device, get_all_devices, get_device_by_
 from Models.Person import Person, insert_person, select_person_by_id, delete_person_by_id, update_person_by_id,select_all
 from Models.MachineCommand import MachineCommand, insert_machine_command, select_machine_command_by_id
 from Models.EnrollInfo import EnrollInfo, insert_enroll_info, get_all_enroll_info
-from Models.AccessDay import AccessDay, insert_access_day
+from Models.AccessDay import AccessDay,insert_access_day,get_all_access_days
 from Models.AccessWeek import AccessWeek, insert_access_week
 from Models.LockGroup import LockGroup
 from Models.UserLock import UserLock
-from Models.Records import Record, insert_record
+from Models.Records import Record, insert_record,select_all_records
 from Models.Msg import Msg
 @app.route('/device', methods=['POST'])
 def create_device():
@@ -53,34 +63,6 @@ def get_all_device():
     device_list = [device.to_dict() for device in device_list]  # Convert each Device to a dictionary
     return jsons.dump(Msg.success().add("device", device_list))
 
-
-@app.route('/devices', methods=['GET'])
-def fetch_devices():
-    device_list = get_all_devices()
-    print(device_list)
-    return jsonify(success=True, device=[str(device) for device in device_list])
-
-@app.route('/device/<int:id>', methods=['GET'])
-def fetch_device(id):
-    device = get_device_by_id(id)
-    if device:
-        return jsonify(str(device)), 200
-    else:
-        return jsonify({"message": "Device not found."}), 404
-
-@app.route('/device/<string:serial_num>', methods=['GET'])
-def fetch_device_by_serial_num(serial_num):
-    device = get_device_by_serial_num(serial_num)
-    if device:
-        return jsonify(str(device)), 200
-    else:
-        return jsonify({"message": "Device not found."}), 404
-
-@app.route('/device/<int:id>', methods=['PUT'])
-def update_existing_device(id,serial_num, status):
-    # 这里假设您已经从请求中获取了新的 serial_num 和 status
-    update_device(id, serial_num, status)
-    return jsonify({"message": "Device updated successfully."}), 200
 
 
 @app.route('/enrollInfo', methods=['GET'])
@@ -361,14 +343,17 @@ def get_all_person_from_db():
 @app.route('/records', methods=['GET'])
 def get_all_log_from_db():
     pn = request.args.get('pn', default=1, type=int)
-    records = Record.select_all_records()
-    return jsonify(success=True, pageInfo={'records': records, 'pn': pn})  # you'll need to implement your own paging
-
+    records = select_all_records()
+    pageInfo=PageInfo(records,5)
+    return jsons.dump(Msg.success().add("pageInfo", pageInfo))
 
 @app.route('/accessDays', methods=['GET'])
 def get_access_day_from_db():
-    access_days = AccessDay.select_all()
-    return jsonify(success=True, accessdays=access_days)
+    access_days = get_all_access_days()
+    access_days = [access_day.to_dict() for access_day in access_days]  # Convert each Device to a dictionary
+    # print(access_days)
+    return jsons.dump(Msg.success().add("accessdays", access_days))
+
 
 
 @app.route('/uploadUserToDevice', methods=['POST'])
@@ -421,6 +406,19 @@ def clean_admin():
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
     MachineCommand.add_machine_command(machine_command)
     return jsonify(success=True)
+
+#-----------web 处理结束---------------------------------------------
+
+#-----------web socket处理开始---------------------------------------------
+@sock.route('/pub/chat')
+def websock(sock):
+    while True:
+        data = sock.receive()
+        #if not data is None:
+        print('收到消息/pub/chat:', data)
+        # sock.send(data[::-1])
+        #sock.send(data)
+#-----------web socket处理结束---------------------------------------------
 # python.exe -m flask run --port=7700
 
 if __name__ == '__main__':

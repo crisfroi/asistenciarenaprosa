@@ -14,6 +14,7 @@ from app import db
 
 
 class Record(db.Model):
+    __tablename__ = 'records'
     id = db.Column(db.Integer, primary_key=True)
     enroll_id = db.Column(db.BigInteger)
     records_time = db.Column(db.DateTime)
@@ -50,3 +51,6 @@ def update_record_by_id(id, **kwargs):
     for key, value in kwargs.items():
         setattr(record, key, value)
     db.session.commit()
+
+def select_all_records():
+    return Record.query.all()
