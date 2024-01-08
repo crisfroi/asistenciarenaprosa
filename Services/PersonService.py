@@ -47,11 +47,11 @@ class PersonServiceImpl():
     # Similar methods for other abstract methods...
 
 
-    class PersonService:
-        def __init__(self, machine_command):
-            self.machine_command = machine_command
+    # class PersonService:
+    #     def __init__(self, machine_command):
+    #         self.machine_command = machine_command
 
-        def set_user_to_device(self, enroll_id, name, backupnum, admin, records, device_sn):
+    def set_user_to_device(self, enroll_id, name, backupnum, admin, records, device_sn):
             if backupnum != -1:
                 machine_command = MachineCommand(name="setuserinfo", status=0, send_status=0, err_count=0,serial=device_sn)
                 # machine_command.name = "setuserinfo"
@@ -162,6 +162,25 @@ class PersonServiceImpl():
             message1 = f'{{"cmd":"getuserinfo","enrollid":{enroll.enroll_id},"backupnum":{enroll.backupnum}}}'
             machine_command = MachineCommand(content=message1, name='getuserinfo', status=0, send_status=0, err_count=0, serial=device_sn)
             machine_command.insert(machine_command)  # Insert machine_command to the database
+
+
+    def delete_user_info_from_device(self, enroll_id, device_sn):
+        backupnum = 13
+        message = f'{{"cmd":"deleteuser","enrollid":{enroll_id},"backupnum":{backupnum}}}'
+
+        machine_command = MachineCommand()
+        machine_command.content = message
+        machine_command.name = "deleteuser"
+        machine_command.status = 0
+        machine_command.send_status = 0
+        machine_command.err_count = 0
+        machine_command.serial = device_sn
+        machine_command.gmt_create = datetime.now()
+        machine_command.gmt_modified = datetime.now()
+
+        self.machine_command.insert(machine_command)
+        self.person.delete_by_primary_key(enroll_id)
+        self.enroll_info.delete_by_enroll_id(enroll_id)
 
     def update_device(self, sn, device_status):
         if WebSocketPool.get_device_status(sn) is not None:

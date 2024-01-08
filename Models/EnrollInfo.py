@@ -68,6 +68,9 @@ class EnrollInfo(db.Model):
 
         return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id).first()
 
+    def selectByBackupnum(self, enroll_id , backupnum):
+
+        return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=backupnum)
     # 更新记录
     def update_enroll_info(self,id, enroll_id, backupnum, imagepath, signatures):
 

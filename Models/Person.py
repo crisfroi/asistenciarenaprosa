@@ -36,7 +36,8 @@ class Person(db.Model):
         db.session.delete(person)
         db.session.commit()
 
-    # 更新数据
+
+        # 更新数据
     def update_person_by_id(self,id, name=None, roll_id=None):
         person = select_person_by_id(id)
         if name is not None:

@@ -228,26 +228,22 @@ def get_device_info():
     return jsons.dump(Msg.success())
 
 
-
-
-
 @app.route('/setOneUser', methods=['GET'])
 def set_one_user_to():
     enroll_id = request.args.get('enrollId', type=int)
     backupnum = request.args.get('backupNum', type=int)
     device_sn = request.args.get('deviceSn')
 
-    person = Person.selectByPrimaryKey(enroll_id)
+    person = Person.select_person_by_id(enroll_id)
     enroll_info = EnrollInfo.selectByBackupnum(enroll_id, backupnum)
     if enroll_info is not None:
-        Person.setUserToDevice(enroll_id, person.name, backupnum, person.roll_id, enroll_info.signatures,
-                                       device_sn)
+        personService.set_user_to_device(enroll_id, person.name, backupnum, person.roll_id, enroll_info.signatures,device_sn)
         return jsons.dump(Msg.success())
     elif backupnum == -1:
-        Person.setUserToDevice(enroll_id, person.name, backupnum, 0, "", device_sn)
+        personService.set_user_to_device(enroll_id, person.name, backupnum, 0, "", device_sn)
         return jsons.dump(Msg.success())
     else:
-        return jsonify(success=False)
+        return jsons.dump(Msg.fail())
 
 
 @app.route('/deletePersonFromDevice', methods=['GET'])
@@ -256,7 +252,7 @@ def delete_device_user_info():
     device_sn = request.args.get('deviceSn')
 
     print("Deleting user devicesn: ", device_sn)
-    Person.deleteUserInfoFromDevice(enroll_id, device_sn)
+    personService.delete_user_info_from_device(enroll_id, device_sn)
 
     return jsons.dump(Msg.success())
 
@@ -267,19 +263,18 @@ def init_system():
 
     print("Initialization request")
     # 创建消息
-    message = {"cmd": "enabledevice"}
-    message2 = {"cmd": "settime", "cloudtime": "2020-12-23 13:49:30"}
-    s4 = {"cmd": "settime", "cloudtime": "2016-03-25 13:49:30"}
-    s2 = {"cmd": "setdevinfo", "deviceid": 1, "language": 0, "volume": 0, "screensaver": 0, "verifymode": 0, "sleep": 0,
-          "userfpnum": 3, "loghint": 1000, "reverifytime": 0}
-    s5 = {"cmd": "enableuser", "enrollid": 1, "enflag": 0}
-    s6 = {"cmd": "getusername", "enrollid": 1}
-    message = {"cmd": "initsys"}
+    message = '{"cmd": "enabledevice"}'
+    message2 = '{"cmd": "settime", "cloudtime": "2020-12-23 13:49:30"}'
+    s4 = '{"cmd": "settime", "cloudtime": "2016-03-25 13:49:30"}'
+    s2 = '{"cmd": "setdevinfo", "deviceid": 1, "language": 0, "volume": 0, "screensaver": 0, "verifymode": 0, "sleep": 0,"userfpnum": 3, "loghint": 1000, "reverifytime": 0}'
+    s5 = '{"cmd": "enableuser", "enrollid": 1, "enflag": 0}'
+    s6 = '{"cmd": "getusername", "enrollid": 1}'
+    message = '{"cmd": "initsys"}'
 
     machine_command = MachineCommand(content=message, name="initsys", status=0, send_status=0, err_count=0,
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
 
-    MachineCommand.addMachineCommand(machine_command)
+    machine_command.insert_machine_command(machine_command)
 
     return jsons.dump(Msg.success())
 
@@ -289,10 +284,10 @@ def init_system():
 @app.route('/getNewLog', methods=['GET'])
 def get_new_log():
     device_sn = request.args.get('deviceSn')
-    message = {"cmd": "getnewlog", "stn": True}
+    message = '{"cmd": "getnewlog", "stn": True}'
     machine_command = MachineCommand(content=message, name="getnewlog", status=0, send_status=0, err_count=0,
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
-    MachineCommand.add_machine_command(machine_command)
+    machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
 
