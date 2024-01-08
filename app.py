@@ -51,8 +51,15 @@ from Models.Records import Record, insert_record,select_all_records
 from Models.Msg import Msg
 
 from Services.PersonService import PersonService,PersonServiceImpl
+from Services.EnrollInfoService import EnrollInfoService
 
-PersonServiceImpl = PersonServiceImpl(person=Person, enroll_info=EnrollInfo, machine_command=MachineCommand)
+
+person_=Person()
+enrollinfo=EnrollInfo()
+enrollinfoserive=EnrollInfoService( enroll_info=enrollinfo,person=person_)
+# machine_command_=MachineCommand()
+# machinecommandservice=MachineCommandService(machine_command=MachineCommand)
+personService = PersonServiceImpl(person=person_, enroll_info=enrollinfoserive, machine_command=MachineCommand())
 @app.route('/device', methods=['POST'])
 def create_device():
 
@@ -190,16 +197,16 @@ def send_get_user_info():
 
     MachineCommand.add_get_one_user_command(enroll_id, backupnum, device_sn)
 
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
-@app.route('/setPersonToDevice', methods=['GET'])
+@app.route('/setPersonToDevice', methods=['GET']) #2024年1月8日16:53:53
 def send_set_user_info():
     device_sn = request.args.get('deviceSn')
 
-    Person.set_user_to_device2(device_sn)
+    personService.setUserToDevice2(device_sn)
 
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/setUsernameToDevice', methods=['GET'])
@@ -208,7 +215,7 @@ def set_username_to_device():
 
     Person.set_username_to_device(device_sn)
 
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/getDeviceInfo', methods=['GET'])
@@ -222,7 +229,7 @@ def get_device_info():
 
     MachineCommand.add_machine_command(machine_command)
 
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 
@@ -239,10 +246,10 @@ def set_one_user_to():
     if enroll_info is not None:
         Person.setUserToDevice(enroll_id, person.name, backupnum, person.roll_id, enroll_info.signatures,
                                        device_sn)
-        return jsonify(success=True)
+        return jsons.dump(Msg.success())
     elif backupnum == -1:
         Person.setUserToDevice(enroll_id, person.name, backupnum, 0, "", device_sn)
-        return jsonify(success=True)
+        return jsons.dump(Msg.success())
     else:
         return jsonify(success=False)
 
@@ -255,7 +262,7 @@ def delete_device_user_info():
     print("Deleting user devicesn: ", device_sn)
     Person.deleteUserInfoFromDevice(enroll_id, device_sn)
 
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/initSystem', methods=['GET'])
@@ -278,7 +285,7 @@ def init_system():
 
     MachineCommand.addMachineCommand(machine_command)
 
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 
@@ -290,7 +297,7 @@ def get_new_log():
     machine_command = MachineCommand(content=message, name="getnewlog", status=0, send_status=0, err_count=0,
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
     MachineCommand.add_machine_command(machine_command)
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/setAccessDay', methods=['POST'])
@@ -300,7 +307,7 @@ def set_access_day():
         return jsonify(success=False)
     AccessDay.insert(access_day)
     AccessDay.set_access_day()
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/setAccessWeek', methods=['POST'])
@@ -310,14 +317,14 @@ def set_access_week():
         return jsonify(success=False)
     AccessWeek.insert(access_week)
     AccessWeek.set_access_week()
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/setLocckGroup', methods=['POST'])
 def set_lock_group():
     lock_group = request.get_json()  # assumes you're receiving JSON data in the request body
     LockGroup.set_lock_group(lock_group)
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 
@@ -326,7 +333,7 @@ def set_lock_group():
 def set_user_lock():
     user_lock = request.get_json()  # assumes you're receiving JSON data in the request body
     UserLock.set_user_lock(user_lock, user_lock['starttime'], user_lock['endtime'])
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 from Models.Page import PageInfo
 @app.route('/emps', methods=['GET'])
@@ -370,7 +377,7 @@ def upload_user_to_device():
     enroll_id = request.args.get('enrollId', type=int)
     person = Person.selectByPrimaryKey(enroll_id)
     # you'll need to implement the actual upload function
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 
@@ -383,7 +390,7 @@ def open_door():
     machine_command = MachineCommand(content=message, name="opendoor", status=0, send_status=0, err_count=0,
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
     MachineCommand.add_machine_command(machine_command)
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/getDevLock', methods=['GET'])
@@ -393,7 +400,7 @@ def get_dev_lock():
     machine_command = MachineCommand(content=message, name="getdevlock", status=0, send_status=0, err_count=0,
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
     MachineCommand.add_machine_command(machine_command)
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/getUserLock', methods=['GET'])
@@ -404,7 +411,7 @@ def get_user_lock():
     machine_command = MachineCommand(content=message, name="getuserlock", status=0, send_status=0, err_count=0,
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
     MachineCommand.add_machine_command(machine_command)
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/cleanAdmin', methods=['GET'])
@@ -414,19 +421,19 @@ def clean_admin():
     machine_command = MachineCommand(content=message, name="cleanadmin", status=0, send_status=0, err_count=0,
                                      serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
     MachineCommand.add_machine_command(machine_command)
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 #endregion-----------web 处理结束---------------------------------------------
 
 #region-----------web socket处理开始---------------------------------------------
-# @sock.route('/pub/chat')
-# def websock(sock):
-#     while True:
-#         data = sock.receive()
-#         #if not data is None:
-#         print('收到消息/pub/chat:', data)
-#         # sock.send(data[::-1])
-#         #sock.send(data)
+@sock.route('/')
+def websock(sock):
+    while True:
+        data = sock.receive()
+        #if not data is None:
+        print('收到消息/pub/chat:', data)
+        # sock.send(data[::-1])
+        #sock.send(data)
 
 @sock.route('/pub/chat')
 def handler(sock):
@@ -890,6 +897,6 @@ def handler(sock):
 
 #endregion-----------web socket处理结束---------------------------------------------
 # python.exe -m flask run --port=7700
-
+# python.exe -m flask run  --host=0.0.0.0 --port=7788
 if __name__ == '__main__':
     app.run(debug=True)

@@ -18,6 +18,32 @@ class Device(db.Model):
             'serialNum': self.serial_num,
             'status': self.status
         }
+
+    def insert_device(serial_num, status):
+        device = Device(serial_num=serial_num, status=status)
+        db.session.add(device)
+        db.session.commit()
+
+    # 查询所有设备
+    def get_all_devices(self):
+        return Device.query.all()
+
+    # 根据主键查询设备
+    def get_device_by_id(self,id):
+        return Device.query.get(id)
+
+    # 根据序列号查询设备
+    def get_device_by_serial_num(self,serial_num):
+        return Device.query.filter_by(serial_num=serial_num).first()
+
+    # 更新设备信息
+    def update_device(self,id, serial_num, status):
+        device = Device.query.get(id)
+        if device:
+            device.serial_num = serial_num
+            device.status = status
+            db.session.commit()
+
     # 插入新的设备
 def insert_device(serial_num, status):
     device = Device(serial_num=serial_num, status=status)

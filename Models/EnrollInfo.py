@@ -56,7 +56,8 @@ class EnrollInfo(db.Model):
     #     return session.query(EnrollInfo).all()
     def get_all_enroll_info(self):
         return EnrollInfo.query.all()
-
+    def select_all(self):
+        return EnrollInfo.query.all()
     # 根据主键查询记录
     def get_enroll_info_by_id(self,id):
 
@@ -78,7 +79,7 @@ class EnrollInfo(db.Model):
             info.signatures = signatures
             db.session.commit()
 
-        # 删除记录
+
 
     def delete_enroll_info(self,id):
 

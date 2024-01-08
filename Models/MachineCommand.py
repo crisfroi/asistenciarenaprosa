@@ -42,7 +42,9 @@ class MachineCommand(db.Model):
     gmt_crate = db.Column(db.DateTime, nullable=False)
     gmt_modified = db.Column(db.DateTime, nullable=False)
 
-    def __init__(self, content, name, status, send_status, err_count, serial, run_time=None, gmt_crate=None, gmt_modified=None):
+
+
+    def __init__(self, content=None, name=None, status=None, send_status=None, err_count=None, serial=None, run_time=None, gmt_crate=None, gmt_modified=None):
         self.content = content
         self.name = name
         self.status = status
@@ -52,7 +54,6 @@ class MachineCommand(db.Model):
         self.run_time = datetime.now() if run_time is None else datetime.strptime(run_time, "%Y-%m-%d %H:%M:%S")
         self.gmt_crate = datetime.now() if gmt_crate is None else datetime.strptime(gmt_crate, "%Y-%m-%d %H:%M:%S")
         self.gmt_modified = datetime.now() if gmt_modified is None else datetime.strptime(gmt_modified, "%Y-%m-%d %H:%M:%S")
-
 
     def __str__(self):
         return f"MachineCommand [id={self.id}, serial={self.serial}, name={self.name}, content={self.content}, " \
@@ -94,6 +95,13 @@ class MachineCommand(db.Model):
                 MachineCommand.serial == serial,
                 MachineCommand.err_count != 3
             ).all()
+
+    @staticmethod
+    def add_get_one_user_command(enroll_id, backup_num, serial_num):
+        message = f'{{"cmd":"getuserinfo","enrollid":{enroll_id},"backupnum":{backup_num}}}'
+        machine_command = MachineCommand(message, "getuserinfo", 0, 0, 0, serial_num)
+        db.session.add(machine_command)
+        db.session.commit()
 
 
 def insert_machine_command(machine_command):

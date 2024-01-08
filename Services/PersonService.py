@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime
 from abc import ABC, abstractmethod
 
 from Models.MachineCommand import MachineCommand
@@ -46,57 +46,71 @@ class PersonServiceImpl():
 
     # Similar methods for other abstract methods...
 
-    def setUserToDevice(self, enrollId, name, backupnum, admin, records, deviceSn):
-        if backupnum != -1:
-            machineCommand = {
-                "name": "setuserinfo",
-                "status": 0,
-                "sendStatus": 0,
-                "errCount": 0,
-                "serial": deviceSn,
-                "gmtCrate": datetime.datetime.now(),
-                "gmtModified": datetime.datetime.now(),
-                "content": {
-                    "cmd": "setuserinfo",
-                    "enrollid": enrollId,
-                    "name": name,
-                    "backupnum": backupnum,
-                    "admin": admin,
-                    "record": records
-                }
-            }
 
-            self.machine_command.insert(machineCommand)
+    class PersonService:
+        def __init__(self, machine_command):
+            self.machine_command = machine_command
 
-    def setUserToDevice2(self, deviceSn):
-        userInfos = self.enroll_info.usersToSendDevice()
-        print(len(userInfos))
-        for i in range(len(userInfos)):
-            userInfo = userInfos[i]
-            enrollId = userInfo.get("enrollId")
-            name = userInfo.get("name")
-            backupnum = userInfo.get("backupnum")
-            admin = userInfo.get("admin")
-            record = userInfo.get("record")
-            machineCommand = {
-                "name": "setuserinfo",
-                "status": 0,
-                "sendStatus": 0,
-                "errCount": 0,
-                "serial": deviceSn,
-                "gmtCrate": datetime.datetime.now(),
-                "gmtModified": datetime.datetime.now(),
-                "content": {
-                    "cmd": "setuserinfo",
-                    "enrollid": enrollId,
-                    "name": name,
-                    "backupnum": backupnum,
-                    "admin": admin,
-                    "record": record
-                }
-            }
-            self.machine_command.insert(machineCommand)
-        # Continue writing similar Python code for the rest of your Java methods...
+        def set_user_to_device(self, enroll_id, name, backupnum, admin, records, device_sn):
+            if backupnum != -1:
+                machine_command = MachineCommand(name="setuserinfo", status=0, send_status=0, err_count=0,serial=device_sn)
+                # machine_command.name = "setuserinfo"
+                # machine_command.status = 0
+                # machine_command.send_status = 0
+                # machine_command.err_count = 0
+                # machine_command.serial = device_sn
+                # machine_command.gmt_create = datetime.now()
+                # machine_command.gmt_modified = datetime.now()
+
+                machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":"{admin}","record":"{records}"}}'
+
+                if backupnum == 11 or backupnum == 10:
+                    machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":"{admin}","record":“{records}"}}'
+
+                self.machine_command.insert(machine_command)
+            else:
+                sb = f'{{"cmd":"setusername","count":1,"record":[{{"enrollid":{enroll_id},"name":"{name}"}}]}}'
+                print(f'下发用户姓名{sb}')
+
+                machine_command = MachineCommand()
+                machine_command.name = "setusername"
+                machine_command.status = 0
+                machine_command.send_status = 0
+                machine_command.err_count = 0
+                machine_command.serial = device_sn
+                machine_command.gmt_create = datetime.now()
+                machine_command.gmt_modified = datetime.now()
+                machine_command.content = sb
+
+                self.machine_command.insert(machine_command)
+
+    def setUserToDevice2(self, device_sn):
+        user_infos = self.enroll_info.users_to_send_device()
+
+        print(len(user_infos))
+        for user_info in user_infos:
+            enroll_id = user_info.enroll_id
+            name = user_info.name
+            backupnum = user_info.backupnum
+            admin = user_info.admin
+            record = user_info.record
+
+            machine_command = MachineCommand()
+            machine_command.name = "setuserinfo"
+            machine_command.status = 0
+            machine_command.send_status = 0
+            machine_command.err_count = 0
+            machine_command.serial = device_sn
+            machine_command.gmt_create = datetime.now()
+            machine_command.gmt_modified = datetime.now()
+
+            machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":“{admin}”,"record":"{record}"}}'
+
+            if backupnum == 11 or backupnum == 10:
+                machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":”{admin}“,"record":“{record}”}}'
+
+            self.machine_command.insert(machine_command)
+
 
     def get_signature(self, enroll_id, device_sn, backupnum):
         asyncio.sleep(0.4)
@@ -116,7 +130,8 @@ class PersonServiceImpl():
             if device_status.websocket is not None:
                 asyncio.run(WebSocketPool.send_message_to_device_status(device_sn, message))
 
-    def get_signature2(self, enrolls, device_sn):
+    @staticmethod
+    def get_signature2(enrolls, device_sn):
         for enroll in enrolls:
             message1 = f'{{"cmd":"getuserinfo","enrollid":{enroll.enroll_id},"backupnum":{enroll.backupnum}}}'
             machine_command = MachineCommand(content=message1, name='getuserinfo', status=0, send_status=0, err_count=0, serial=device_sn)
