@@ -209,11 +209,11 @@ def send_set_user_info():
     return jsons.dump(Msg.success())
 
 
-@app.route('/setUsernameToDevice', methods=['GET'])
+@app.route('/setUsernameToDevice', methods=['GET']) #2024年1月8日18:06:22
 def set_username_to_device():
     device_sn = request.args.get('deviceSn')
 
-    Person.set_username_to_device(device_sn)
+    personService.set_username_to_device(device_sn)
 
     return jsons.dump(Msg.success())
 

@@ -84,6 +84,32 @@ class PersonServiceImpl():
 
                 self.machine_command.insert(machine_command)
 
+    def set_username_to_device(self, device_sn):
+        persons = self.person.select_all()
+
+        print(len(persons))
+
+        sb = []
+        for j in range(len(persons)):
+            if j == len(persons) - 1 or len(persons) == 1:
+                sb.append(f'{{"enrollid":{persons[j].id},"name":"{persons[j].name}"}}')
+            else:
+                sb.append(f'{{"enrollid":{persons[j].id},"name":"{persons[j].name}"}},')
+
+        sb_str = f'{{"cmd":"setusername","count":{len(persons)},"record":[{"".join(sb)}]}}'
+        print(f'下发用户姓名{sb_str}')
+
+        machine_command = MachineCommand()
+        machine_command.name = "setusername"
+        machine_command.status = 0
+        machine_command.send_status = 0
+        machine_command.err_count = 0
+        machine_command.serial = device_sn
+        machine_command.gmt_create = datetime.now()
+        machine_command.gmt_modified = datetime.now()
+        machine_command.content = sb_str
+
+        self.machine_command.insert(machine_command)
     def setUserToDevice2(self, device_sn):
         user_infos = self.enroll_info.users_to_send_device()
 
