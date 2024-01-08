@@ -49,6 +49,10 @@ from Models.LockGroup import LockGroup
 from Models.UserLock import UserLock
 from Models.Records import Record, insert_record,select_all_records
 from Models.Msg import Msg
+
+from Services.PersonService import PersonService,PersonServiceImpl
+
+PersonServiceImpl = PersonServiceImpl(person=Person, enroll_info=EnrollInfo, machine_command=MachineCommand)
 @app.route('/device', methods=['POST'])
 def create_device():
 
@@ -168,23 +172,23 @@ def get_user_info():
             if enroll_info.enroll_id and enroll_info.backupnum:
                 enrolls_prepared.append(enroll_info)
     print("Collecting user data: ", enrolls_prepared)
-    Person.getSignature2(enrolls_prepared, device_sn)
+    PersonServiceImpl.get_signature2(enrolls_prepared, device_sn)
 
-    return jsonify(success=True)
+    return jsons.dump(Msg.success())
 
 
 @app.route('/sendGetUserInfo', methods=['GET'])
 def send_get_user_info():
     enroll_id = request.args.get('enrollId', type=int)
-    backup_num = request.args.get('backupNum', type=int)
+    backupnum = request.args.get('backupNum', type=int)
     device_sn = request.args.get('deviceSn')
 
     device_list = Device.query.all()
     print("Device info: ", device_list)
 
-    message = {"cmd": "getuserinfo", "enrollid": enroll_id, "backupnum": backup_num}
+    message = {"cmd": "getuserinfo", "enrollid": enroll_id, "backupnum": backupnum}
 
-    MachineCommand.add_get_one_user_command(enroll_id, backup_num, device_sn)
+    MachineCommand.add_get_one_user_command(enroll_id, backupnum, device_sn)
 
     return jsonify(success=True)
 
@@ -227,17 +231,17 @@ def get_device_info():
 @app.route('/setOneUser', methods=['GET'])
 def set_one_user_to():
     enroll_id = request.args.get('enrollId', type=int)
-    backup_num = request.args.get('backupNum', type=int)
+    backupnum = request.args.get('backupNum', type=int)
     device_sn = request.args.get('deviceSn')
 
     person = Person.selectByPrimaryKey(enroll_id)
-    enroll_info = EnrollInfo.selectByBackupnum(enroll_id, backup_num)
+    enroll_info = EnrollInfo.selectByBackupnum(enroll_id, backupnum)
     if enroll_info is not None:
-        Person.setUserToDevice(enroll_id, person.name, backup_num, person.roll_id, enroll_info.signatures,
+        Person.setUserToDevice(enroll_id, person.name, backupnum, person.roll_id, enroll_info.signatures,
                                        device_sn)
         return jsonify(success=True)
-    elif backup_num == -1:
-        Person.setUserToDevice(enroll_id, person.name, backup_num, 0, "", device_sn)
+    elif backupnum == -1:
+        Person.setUserToDevice(enroll_id, person.name, backupnum, 0, "", device_sn)
         return jsonify(success=True)
     else:
         return jsonify(success=False)
