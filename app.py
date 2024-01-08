@@ -218,17 +218,13 @@ def set_username_to_device():
     return jsons.dump(Msg.success())
 
 
-@app.route('/getDeviceInfo', methods=['GET'])
+@app.route('/getDeviceInfo', methods=['GET']) #2024年1月8日18:06:22
 def get_device_info():
     device_sn = request.args.get('deviceSn')
 
-    message = {"cmd": "getdevinfo"}
-
-    machine_command = MachineCommand(content=message, name="getdevinfo", status=0, send_status=0, err_count=0,
-                                     serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
-
-    MachineCommand.add_machine_command(machine_command)
-
+    message ='{"cmd":"getdevinfo"}'
+    machine_command = MachineCommand(content=message, name="getdevinfo", status=0, send_status=0, err_count=0, serial = device_sn)
+    machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
 
