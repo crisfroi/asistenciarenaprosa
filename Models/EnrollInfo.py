@@ -141,3 +141,6 @@ def delete_enroll_info(id):
     if info:
         db.session.delete(info)
         db.session.commit()
+def selectByBackupnum( enroll_id , backupnum):
+
+    return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=backupnum)

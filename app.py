@@ -31,6 +31,14 @@ def index():  # put application's code here
     print(APP_PATH)
     return render_template("index.html", APP_PATH=APP_PATH)
 
+@app.route('/logRecords')
+def logRecords():  # put application's code here
+    device_sn = request.args.get('deviceSn')
+    print(os.environ["FLASK_ENV"])
+    APP_PATH =  request.base_url[:-1]
+    print(APP_PATH)
+    return render_template("logRecords.html", APP_PATH=APP_PATH,deviceSn=device_sn)
+
 
 @app.route('/a')
 def index2():
@@ -42,7 +50,7 @@ def index2():
 from Models.Device import Device, insert_device, get_all_devices, get_device_by_id, get_device_by_serial_num, update_device
 from Models.Person import Person, insert_person, select_person_by_id, delete_person_by_id, update_person_by_id,select_all
 from Models.MachineCommand import MachineCommand, insert_machine_command, select_machine_command_by_id
-from Models.EnrollInfo import EnrollInfo, insert_enroll_info, get_all_enroll_info
+from Models.EnrollInfo import EnrollInfo, insert_enroll_info, get_all_enroll_info,selectByBackupnum
 from Models.AccessDay import AccessDay,insert_access_day,get_all_access_days
 from Models.AccessWeek import AccessWeek, insert_access_week
 from Models.LockGroup import LockGroup
@@ -228,14 +236,14 @@ def get_device_info():
     return jsons.dump(Msg.success())
 
 
-@app.route('/setOneUser', methods=['GET'])
+@app.route('/setOneUser', methods=['GET']) #2024年1月8日18:06:22
 def set_one_user_to():
     enroll_id = request.args.get('enrollId', type=int)
     backupnum = request.args.get('backupNum', type=int)
     device_sn = request.args.get('deviceSn')
 
-    person = Person.select_person_by_id(enroll_id)
-    enroll_info = EnrollInfo.selectByBackupnum(enroll_id, backupnum)
+    person = select_person_by_id(enroll_id)
+    enroll_info = selectByBackupnum(enroll_id, backupnum)
     if enroll_info is not None:
         personService.set_user_to_device(enroll_id, person.name, backupnum, person.roll_id, enroll_info.signatures,device_sn)
         return jsons.dump(Msg.success())
@@ -257,7 +265,7 @@ def delete_device_user_info():
     return jsons.dump(Msg.success())
 
 
-@app.route('/initSystem', methods=['GET'])
+@app.route('/initSystem', methods=['GET']) #todo 2024年1月8日18:06:22 没有测试
 def init_system():
     device_sn = request.args.get('deviceSn')
 
@@ -279,7 +287,25 @@ def init_system():
     return jsons.dump(Msg.success())
 
 
+@app.route('/getAllLog', methods=['GET'])
+def getAllLog():
+    device_sn = request.args.get('deviceSn')
 
+    message = '{"cmd":"getalllog","stn":true}'
+    # messageTemp = '{"cmd":"getalllog","stn":true,"from":"2020-12-03","to":"2020-12-30"}'
+
+    machine_command = MachineCommand()
+    machine_command.content = message
+    machine_command.name = "getalllog"
+    machine_command.status = 0
+    machine_command.send_status = 0
+    machine_command.err_count = 0
+    machine_command.serial = device_sn
+    machine_command.gmt_crate = datetime.now()
+    machine_command.gmt_modified = datetime.now()
+
+    machine_command.insert_machine_command(machine_command)
+    return jsons.dump(Msg.success())
 
 @app.route('/getNewLog', methods=['GET'])
 def get_new_log():
