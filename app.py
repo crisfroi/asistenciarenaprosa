@@ -61,7 +61,8 @@ from Models.Msg import Msg
 from Services.PersonService import PersonService,PersonServiceImpl
 from Services.EnrollInfoService import EnrollInfoService
 from Services.AccessWeekService import AccessWeekService
-
+from Services.LockService import LockGroupService
+from Services.UserLockService import UserLockService
 person_=Person()
 enrollinfo=EnrollInfo()
 enrollinfoserive=EnrollInfoService( enroll_info=enrollinfo,person=person_)
@@ -345,17 +346,19 @@ def set_access_week():
 
 @app.route('/setLocckGroup', methods=['POST'])
 def set_lock_group():
-    lock_group = request.get_json()  # assumes you're receiving JSON data in the request body
-    LockGroup.set_lock_group(lock_group)
+    lock_group =  request.form.to_dict()
+    lockGroupService = LockGroupService()
+    lockGroupService.set_lock_group(lock_group)
     return jsons.dump(Msg.success())
 
 
 
 
-@app.route('/setUserLock', methods=['POST'])
+@app.route('/setUserLock', methods=['POST'])  #2024年1月10日23:37:16
 def set_user_lock():
-    user_lock = request.get_json()  # assumes you're receiving JSON data in the request body
-    UserLock.set_user_lock(user_lock, user_lock['starttime'], user_lock['endtime'])
+    user_lock =  request.form.to_dict()
+    userLockService = UserLockService()
+    userLockService.set_user_lock(user_lock, user_lock['starttime'], user_lock['endtime'])
     return jsons.dump(Msg.success())
 
 from Models.Page import PageInfo
