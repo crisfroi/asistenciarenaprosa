@@ -35,7 +35,7 @@ def index():  # put application's code here
 def logRecords():  # put application's code here
     device_sn = request.args.get('deviceSn')
     print(os.environ["FLASK_ENV"])
-    APP_PATH =  request.base_url[:-1]
+    APP_PATH =  request.base_url[:-10]
     print(APP_PATH)
     return render_template("logRecords.html", APP_PATH=APP_PATH,deviceSn=device_sn)
 
@@ -51,8 +51,8 @@ from Models.Device import Device, insert_device, get_all_devices, get_device_by_
 from Models.Person import Person, insert_person, select_person_by_id, delete_person_by_id, update_person_by_id,select_all
 from Models.MachineCommand import MachineCommand, insert_machine_command, select_machine_command_by_id
 from Models.EnrollInfo import EnrollInfo, insert_enroll_info, get_all_enroll_info,selectByBackupnum
-from Models.AccessDay import AccessDay,insert_access_day,get_all_access_days
-from Models.AccessWeek import AccessWeek, insert_access_week
+from Models.AccessDay import AccessDay,insert_access_day,get_all_access_days,get_access_day_by_id
+from Models.AccessWeek import AccessWeek, insert_access_week, get_all_access_weeks, get_access_week_by_id
 from Models.LockGroup import LockGroup
 from Models.UserLock import UserLock
 from Models.Records import Record, insert_record,select_all_records
@@ -60,7 +60,7 @@ from Models.Msg import Msg
 
 from Services.PersonService import PersonService,PersonServiceImpl
 from Services.EnrollInfoService import EnrollInfoService
-
+from Services.AccessWeekService import AccessWeekService
 
 person_=Person()
 enrollinfo=EnrollInfo()
@@ -312,28 +312,34 @@ def get_new_log():
     device_sn = request.args.get('deviceSn')
     message = '{"cmd": "getnewlog", "stn": True}'
     machine_command = MachineCommand(content=message, name="getnewlog", status=0, send_status=0, err_count=0,
-                                     serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
+                                     serial=device_sn)
     machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
-
+from  Services.AccessDayService import  AccessDayService
 @app.route('/setAccessDay', methods=['POST'])
 def set_access_day():
-    access_day = request.get_json()  # assumes you're receiving JSON data in the request body
-    if AccessDay.selectByPrimaryKey(access_day['id']):
-        return jsonify(success=False)
-    AccessDay.insert(access_day)
-    AccessDay.set_access_day()
+    access_day = request.form.to_dict()
+    print(access_day)
+    if get_access_day_by_id(access_day['id']) is not None:
+        return jsons.dump(Msg.fail())
+    access_day_instance = AccessDay(**access_day)
+    db.session.add(access_day_instance)
+    # insert_access_day(access_day)
+    accessDayService=AccessDayService()
+    accessDayService.set_access_day()
     return jsons.dump(Msg.success())
 
 
 @app.route('/setAccessWeek', methods=['POST'])
 def set_access_week():
-    access_week = request.get_json()  # assumes you're receiving JSON data in the request body
-    if AccessWeek.selectByPrimaryKey(access_week['id']):
-        return jsonify(success=False)
-    AccessWeek.insert(access_week)
-    AccessWeek.set_access_week()
+    access_week = request.form.to_dict()  # assumes you're receiving JSON data in the request body
+    if get_access_week_by_id(access_week['id']) is not None:
+        return jsons.dump(Msg.fail())
+    access_week_instance = AccessWeek(**access_week)
+    db.session.add(access_week_instance)
+    accessWeekService = AccessWeekService()
+    accessWeekService.set_access_week()
     return jsons.dump(Msg.success())
 
 
