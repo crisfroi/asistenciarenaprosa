@@ -69,3 +69,8 @@ def update_device(id, serial_num, status):
         device.serial_num = serial_num
         device.status = status
         db.session.commit()
+def update_status_by_primary_key(id,  status):
+    device = Device.query.get(id)
+    if device:
+        device.status = status
+        db.session.commit()

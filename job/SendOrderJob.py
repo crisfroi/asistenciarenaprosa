@@ -18,6 +18,7 @@ class SendOrderJob(threading.Thread):
             for key, device_status in self.wd_list.items():
                 try:
                     in_sending = find_pending_command(0, key)
+                    print("in_sending",in_sending)
                     if in_sending:
                         pending_command = find_pending_command(1, key)
                         if not pending_command:

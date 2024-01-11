@@ -4,6 +4,9 @@ class DeviceStatus:
         self.websocket = web_socket  # This should be an instance of a WebSocket class
         self.status = status
 
+    def setWebSocket(self, websocket):
+        self.websocket = websocket
+
     def __str__(self):
         return f"DeviceStatus [deviceSn={self.device_sn}, webSocket={self.websocket}, status={self.status}]"
 
