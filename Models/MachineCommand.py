@@ -60,6 +60,31 @@ class MachineCommand(db.Model):
                f"status={self.status}, sendStatus={self.send_status}, errCount={self.err_count}, runTime={self.run_time}, " \
                f"gmtCrate={self.gmt_crate}, gmtModified={self.gmt_modified}]"
 
+    def update_machine_command(self, machine_command_id, **kwargs):
+        # 检索特定的MachineCommand记录
+        machine_command = db.session.query(MachineCommand).filter_by(id=machine_command_id).first()
+        if machine_command:
+            # 更新记录的属性
+            for key, value in kwargs.items():
+                setattr(machine_command, key, value)
+
+            # 保存更改
+            db.session.commit()
+        else:
+            print(f"No machine command found with id {machine_command_id}")
+
+    def update_machine_command(self,  **kwargs):
+        # 检索特定的MachineCommand记录
+        machine_command = db.session.query(MachineCommand).filter_by(id=self.id).first()
+        if machine_command:
+            # 更新记录的属性
+            for key, value in kwargs.items():
+                setattr(machine_command, key, value)
+
+            # 保存更改
+            db.session.commit()
+        else:
+            print(f"No machine command found with id {self.id}")
     # 插入数据
 
     def insert_machine_command(self,machine_command):
@@ -88,13 +113,12 @@ class MachineCommand(db.Model):
 
     # 查找待处理的命令
     def find_pending_command(self,send_status, serial):
-        def find_pending_command(send_status, serial):
-            return MachineCommand.query.filter(
-                MachineCommand.status == 0,
-                MachineCommand.send_status == send_status,
-                MachineCommand.serial == serial,
-                MachineCommand.err_count != 3
-            ).all()
+        return MachineCommand.query.filter(
+            MachineCommand.status == 0,
+            MachineCommand.send_status == send_status,
+            MachineCommand.serial == serial,
+            MachineCommand.err_count != 3
+        ).all()
 
     @staticmethod
     def add_get_one_user_command(enroll_id, backup_num, serial_num):
@@ -131,10 +155,33 @@ def update_machine_command_by_id(id, **kwargs):
 
 # 查找待处理的命令
 def find_pending_command(send_status, serial):
-    def find_pending_command(send_status, serial):
-        return MachineCommand.query.filter(
-            MachineCommand.status == 0,
-            MachineCommand.send_status == send_status,
-            MachineCommand.serial == serial,
-            MachineCommand.err_count != 3
-        ).all()
+    return MachineCommand.query.filter(
+        MachineCommand.status == 0,
+        MachineCommand.send_status == send_status,
+        MachineCommand.serial == serial,
+        MachineCommand.err_count != 3
+    ).all()
+
+def update_command_status( status,send_status,time,machine_command_id):
+    machine_command = select_machine_command_by_id(machine_command_id)
+    machine_command.status = status
+    machine_command.send_status = send_status
+    machine_command.run_time = time
+    db.session.commit()
+
+def update_machine_command( **kwargs):
+    id = kwargs.pop('id', None)
+    if id is None:
+        print("No id provided")
+        return
+    # 检索特定的MachineCommand记录
+    machine_command = db.session.query(MachineCommand).filter_by(id=id).first()
+    if machine_command:
+        # 更新记录的属性
+        for key, value in kwargs.items():
+            setattr(machine_command, key, value)
+
+    # 保存更改
+        db.session.commit()
+    else:
+        print(f"No machine command found with id {id}")

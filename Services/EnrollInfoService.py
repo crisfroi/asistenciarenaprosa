@@ -19,8 +19,8 @@ class EnrollInfoService:
     def update_primary_key_with_blobs(self, record):
         return self.enroll_info_mapper.update_primary_key_with_blobs(record)
 
-    def insert(self, enrollid, backupnum, image_path, signature):
-        return self.enroll_info_mapper.insert(enrollid, backupnum, image_path, signature)
+    def insert(self, enrollid, backupnum, imagepath, signature):
+        return self.enroll_info_mapper.insert(enrollid, backupnum, imagepath, signature)
 
     def select_backupnum(self, enroll_id, backupnum):
         return self.enroll_info_mapper.select_backupnum(enroll_id, backupnum)

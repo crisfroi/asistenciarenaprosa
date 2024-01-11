@@ -12,6 +12,9 @@ import base64
 from config.readConf import readConf
 from flask_sock import Sock
 from  Helpers.log_conf import Logger
+
+
+
 os.environ["FLASK_ENV"] = "development"
 os.environ["FLASK_DEBUG"] = "1"
 app = Flask(__name__)
@@ -22,6 +25,7 @@ print(url)
 # app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:admin.sun@121.40.201.85/fingerprint'
 app.config['SQLALCHEMY_DATABASE_URI'] = url
 db = SQLAlchemy(app)
+
 
 #region-----------web 处理开始---------------------------------------------
 @app.route('/')
@@ -63,12 +67,17 @@ from Services.EnrollInfoService import EnrollInfoService
 from Services.AccessWeekService import AccessWeekService
 from Services.LockService import LockGroupService
 from Services.UserLockService import UserLockService
+
+
 person_=Person()
 enrollinfo=EnrollInfo()
 enrollinfoserive=EnrollInfoService( enroll_info=enrollinfo,person=person_)
 # machine_command_=MachineCommand()
 # machinecommandservice=MachineCommandService(machine_command=MachineCommand)
 personService = PersonServiceImpl(person=person_, enroll_info=enrollinfoserive, machine_command=MachineCommand())
+
+
+
 @app.route('/device', methods=['POST'])
 def create_device():
 
@@ -169,7 +178,7 @@ def add_person():
         enroll_info_temp = {
             'backupnum': 50,
             'enroll_id': person_temp.get('userId'),
-            'image_path': new_name,
+            'imagepath': new_name,
             'signatures': base64_str
         }
         insert_enroll_info(**enroll_info_temp)
@@ -280,8 +289,7 @@ def init_system():
     s6 = '{"cmd": "getusername", "enrollid": 1}'
     message = '{"cmd": "initsys"}'
 
-    machine_command = MachineCommand(content=message, name="initsys", status=0, send_status=0, err_count=0,
-                                     serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
+    machine_command = MachineCommand(content=message, name="initsys", status=0, send_status=0, err_count=0, serial=device_sn)
 
     machine_command.insert_machine_command(machine_command)
 
@@ -312,8 +320,7 @@ def getAllLog():
 def get_new_log():
     device_sn = request.args.get('deviceSn')
     message = '{"cmd": "getnewlog", "stn": True}'
-    machine_command = MachineCommand(content=message, name="getnewlog", status=0, send_status=0, err_count=0,
-                                     serial=device_sn)
+    machine_command = MachineCommand(content=message, name="getnewlog", status=0, send_status=0, err_count=0,serial=device_sn)
     machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
@@ -398,7 +405,7 @@ def get_access_day_from_db():
 
 
 
-@app.route('/uploadUserToDevice', methods=['POST'])
+@app.route('/uploadUserToDevice', methods=['POST']) #todo:这个可能没有用 2024年1月11日09:57:54
 def upload_user_to_device():
     enroll_id = request.args.get('enrollId', type=int)
     person = Person.selectByPrimaryKey(enroll_id)
@@ -412,20 +419,18 @@ def upload_user_to_device():
 def open_door():
     door_num = request.args.get('doorNum', type=int)
     device_sn = request.args.get('deviceSn')
-    message = {"cmd": "opendoor", "doornum": door_num}
-    machine_command = MachineCommand(content=message, name="opendoor", status=0, send_status=0, err_count=0,
-                                     serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
-    MachineCommand.add_machine_command(machine_command)
+    message = json.dumps({'cmd': 'opendoor', 'doornum': door_num})
+    machine_command = MachineCommand(content=message, name="opendoor", status=0, send_status=0, err_count=0,serial=device_sn)
+    machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
 
 @app.route('/getDevLock', methods=['GET'])
 def get_dev_lock():
     device_sn = request.args.get('deviceSn')
-    message = {"cmd": "getdevlock"}
-    machine_command = MachineCommand(content=message, name="getdevlock", status=0, send_status=0, err_count=0,
-                                     serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
-    MachineCommand.add_machine_command(machine_command)
+    message =json.dumps({"cmd": "getdevlock"})
+    machine_command = MachineCommand(content=message, name="getdevlock", status=0, send_status=0, err_count=0,serial=device_sn)
+    machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
 
@@ -433,20 +438,18 @@ def get_dev_lock():
 def get_user_lock():
     enroll_id = request.args.get('enrollId', type=int)
     device_sn = request.args.get('deviceSn')
-    message = {"cmd": "getuserlock", "enrollid": enroll_id}
-    machine_command = MachineCommand(content=message, name="getuserlock", status=0, send_status=0, err_count=0,
-                                     serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
-    MachineCommand.add_machine_command(machine_command)
+    message = json.dumps({"cmd": "getuserlock", "enrollid": enroll_id})
+    machine_command = MachineCommand(content=message, name="getuserlock", status=0, send_status=0, err_count=0, serial=device_sn)
+    machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
 
 @app.route('/cleanAdmin', methods=['GET'])
 def clean_admin():
     device_sn = request.args.get('deviceSn')
-    message = {"cmd": "cleanadmin"}
-    machine_command = MachineCommand(content=message, name="cleanadmin", status=0, send_status=0, err_count=0,
-                                     serial=device_sn, gmt_create=datetime.now(), gmt_modified=datetime.now())
-    MachineCommand.add_machine_command(machine_command)
+    message =json.dumps({"cmd": "cleanadmin"})
+    machine_command = MachineCommand(content=message, name="cleanadmin", status=0, send_status=0, err_count=0, serial=device_sn)
+    machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
 
 #endregion-----------web 处理结束---------------------------------------------
@@ -922,6 +925,59 @@ def handler(sock):
         pass
 
 #endregion-----------web socket处理结束---------------------------------------------
+
+#region -----------启动job服务---------------------------------------------
+# import threading
+# import time
+# from Models.MachineCommand import MachineCommand,find_pending_command,update_command_status,update_machine_command
+# from Models.Device import Device,get_device_by_serial_num
+# class SendOrderJob(threading.Thread):
+#     def __init__(self):
+#         threading.Thread.__init__(self)
+#         self.stop_event = threading.Event()
+#         # self.machine_command_mapper = machine_command_mapper
+#         # self.device_mapper = device_mapper
+#         self.wd_list = {}  # WebSocketPool.wsDevice
+#
+#     def run(self):
+#         while not self.stop_event.is_set():
+#             for key, device_status in self.wd_list.items():
+#                 try:
+#                     in_sending = find_pending_command(0, key)
+#                     if in_sending:
+#                         pending_command = find_pending_command(1, key)
+#                         if not pending_command:
+#                             device_status.get('web_socket').send(in_sending[0].get('content'))
+#                             update_command_status(0, 1, time.time(),in_sending[0].get('id'))
+#                         elif len(pending_command) == 1:
+#                             if time.time() - pending_command[0].get('run_time') > 20:
+#                                 if pending_command[0].get('err_count') < 3:
+#                                     machine_command = pending_command[0]
+#                                     machine_command['err_count'] += 1
+#                                     machine_command['run_time'] = time.time()
+#                                     update_machine_command(**machine_command)
+#                                     device = get_device_by_serial_num(pending_command[0].get('serial'))
+#                                     if device.get('status') != 0:
+#                                         device_status.get('web_socket').send(pending_command[0].get('content'))
+#                                 else:
+#                                     machine_command = pending_command[0]
+#                                     machine_command['err_count'] += 1
+#                                     update_machine_command(**machine_command)
+#                 except Exception as e:
+#                     pass
+#             time.sleep(0.1)  # Avoid high CPU usage
+#
+#     def stop(self):
+#         self.stop_event.set()
+#
+#     def start_thread(self):
+#         self.start()
+#
+#     def stop_thread(self):
+#         self.stop()
+
+send_order_job = SendOrderJob()
+#endregion -----------启动job服务---------------------------------------------
 # python.exe -m flask run --port=7700
 # python.exe -m flask run  --host=0.0.0.0 --port=7788
 if __name__ == '__main__':

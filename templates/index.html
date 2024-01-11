@@ -1038,7 +1038,7 @@
 				if(confirm("do you want to collect the user lock info？")){
 					//确认，发送ajax请求，删除
 					$.ajax({
-						url:"{{ APP_PATH }}"+"/geUSerLock?enrollId="+enrollId+"&&deviceSn="+deviceSn,
+						url:"{{ APP_PATH }}"+"/getUserLock?enrollId="+enrollId+"&deviceSn="+deviceSn,
 						type:"GET",
 						success:function(result){
 							alert(result.msg);
