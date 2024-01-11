@@ -9,9 +9,12 @@ class SendOrderJob(threading.Thread):
         # self.machine_command_mapper = machine_command_mapper
         # self.device_mapper = device_mapper
         self.wd_list = {}  # WebSocketPool.wsDevice
+        self._thread=None
 
-    def run(self):
+    def run_job(self):
+        print("SendOrderJob start running")
         while not self.stop_event.is_set():
+            # print("SendOrderJob start running-----")
             for key, device_status in self.wd_list.items():
                 try:
                     in_sending = find_pending_command(0, key)
@@ -36,13 +39,20 @@ class SendOrderJob(threading.Thread):
                                     update_machine_command(**machine_command)
                 except Exception as e:
                     pass
-            time.sleep(0.1)  # Avoid high CPU usage
+            time.sleep(1)  # Avoid high CPU usage
 
     def stop(self):
         self.stop_event.set()
 
-    def start_thread(self):
-        self.start()
+    # def start_thread(self):
+    #     self.start()
 
+    def start_thread(self):
+        if self._thread is None or not self._thread.is_alive():
+            self._thread = threading.Thread(target=self.run_job)
+            self._thread.start()
+
+    def is_running(self):
+        return self._thread is not None and self._thread.is_alive()
     def stop_thread(self):
         self.stop()

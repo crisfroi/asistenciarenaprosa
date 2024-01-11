@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from Models.AccessDay import AccessDay
 from Models.MachineCommand import MachineCommand
 from Models.Device import Device
-from app import db
+from database import db
 class AccessDayService:
     def __init__(self):
 

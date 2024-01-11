@@ -1,4 +1,4 @@
-from app import db
+from database import db
 # class Person:
 #     def __init__(self, id=None, name=None, roll_id=None):
 #         self.id = id

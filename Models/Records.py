@@ -1,4 +1,4 @@
-from app import db
+from database import db
 # class Records:
 #     def __init__(self, id=None, enroll_id=None, records_time=None, mode=None,
 #                  intout=None, event=None, device_serial_num=None, temperature=None, image=None):

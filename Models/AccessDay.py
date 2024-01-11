@@ -1,4 +1,4 @@
-from app import db
+from database import db
 # class AccessDay(db.Model):
 #     def __init__(self, id=None, serial=None, name=None,
 #                  start_time1=None, end_time1=None,

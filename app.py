@@ -3,7 +3,7 @@ import uuid
 import  jsons
 from flask import Flask, request, jsonify
 from  flask import render_template
-from flask_sqlalchemy import SQLAlchemy
+# from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 import os
 from werkzeug.utils import secure_filename
@@ -13,7 +13,8 @@ from config.readConf import readConf
 from flask_sock import Sock
 from  Helpers.log_conf import Logger
 
-
+from database import db
+from job.SendOrderJob import  SendOrderJob
 
 os.environ["FLASK_ENV"] = "development"
 os.environ["FLASK_DEBUG"] = "1"
@@ -24,9 +25,17 @@ url=readConf_.GetDBParam()
 print(url)
 # app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:admin.sun@121.40.201.85/fingerprint'
 app.config['SQLALCHEMY_DATABASE_URI'] = url
-db = SQLAlchemy(app)
+# db = SQLAlchemy(app)
+db.init_app(app)
 
+import atexit
+send_order_job = SendOrderJob()
+@app.before_request
+def start_thread_once():
+    if not send_order_job.is_running():
+        send_order_job.start_thread()
 
+atexit.register(send_order_job.stop_thread)
 #region-----------web 处理开始---------------------------------------------
 @app.route('/')
 def index():  # put application's code here
@@ -976,9 +985,16 @@ def handler(sock):
 #     def stop_thread(self):
 #         self.stop()
 
-send_order_job = SendOrderJob()
+
 #endregion -----------启动job服务---------------------------------------------
 # python.exe -m flask run --port=7700
 # python.exe -m flask run  --host=0.0.0.0 --port=7788
 if __name__ == '__main__':
-    app.run(debug=True)
+    print("start")
+
+    try:
+        app.run(debug=True)
+    finally:
+        pass
+        # Stop the thread when the app is shut down
+

@@ -2,7 +2,7 @@ import json
 from Models.AccessWeek import AccessWeek
 from Models.MachineCommand import MachineCommand
 from Models.Device import Device
-from app import db
+from database import db
 from datetime import datetime
 
 class AccessWeekService:

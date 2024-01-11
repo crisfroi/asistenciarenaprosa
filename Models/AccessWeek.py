@@ -1,4 +1,4 @@
-from app import db
+from database import db
 class AccessWeek:
     def __init__(self, id=None, serial=None, name=None,
                  monday=None, tuesday=None,

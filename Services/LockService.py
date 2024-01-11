@@ -3,7 +3,7 @@ from datetime import datetime
 from Models.LockGroup import LockGroup
 from Models.MachineCommand import MachineCommand
 from Models.Device import Device
-from app import db
+from database import db
 class LockGroupService:
     def __init__(self):
         self.session = db.session

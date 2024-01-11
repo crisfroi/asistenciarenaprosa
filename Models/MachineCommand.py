@@ -1,5 +1,5 @@
 from datetime import datetime
-from app import db
+from database import db
 # class MachineCommand:
 #     def __init__(self, id=None, serial=None, name=None, content=None,
 #                  status=None, send_status=None, err_count=None,
@@ -51,9 +51,30 @@ class MachineCommand(db.Model):
         self.send_status = send_status
         self.err_count = err_count
         self.serial = serial
-        self.run_time = datetime.now() if run_time is None else datetime.strptime(run_time, "%Y-%m-%d %H:%M:%S")
-        self.gmt_crate = datetime.now() if gmt_crate is None else datetime.strptime(gmt_crate, "%Y-%m-%d %H:%M:%S")
-        self.gmt_modified = datetime.now() if gmt_modified is None else datetime.strptime(gmt_modified, "%Y-%m-%d %H:%M:%S")
+        # self.run_time = datetime.now() if run_time is None else datetime.strptime(run_time, "%Y-%m-%d %H:%M:%S")
+        if run_time is None:
+            self.run_time = datetime.now()
+        elif isinstance(run_time, datetime):
+            self.run_time = run_time
+        else:
+            self.run_time = datetime.strptime(run_time, "%Y-%m-%d %H:%M:%S")
+
+        if gmt_crate is None:
+            self.run_time = datetime.now()
+        elif isinstance(gmt_crate, datetime):
+            self.gmt_crate = gmt_crate
+        else:
+            self.gmt_crate = datetime.strptime(gmt_crate, "%Y-%m-%d %H:%M:%S")
+
+        if gmt_modified is None:
+            self.gmt_modified = datetime.now()
+        elif isinstance(gmt_modified, datetime):
+            self.gmt_modified = gmt_modified
+        else:
+            self.gmt_modified = datetime.strptime(gmt_modified, "%Y-%m-%d %H:%M:%S")
+
+        # self.gmt_crate = datetime.now() if gmt_crate is None else datetime.strptime(gmt_crate, "%Y-%m-%d %H:%M:%S")
+        # self.gmt_modified = datetime.now() if gmt_modified is None else datetime.strptime(gmt_modified, "%Y-%m-%d %H:%M:%S")
 
     def __str__(self):
         return f"MachineCommand [id={self.id}, serial={self.serial}, name={self.name}, content={self.content}, " \
