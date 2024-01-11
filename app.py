@@ -506,36 +506,14 @@ def handler(sock):
                             get_device_info_websocket(jsonMsg,sock)
                         except Exception as err:
                             print(err)
-                            sock.send(json.dumps({"cmd": "reg", "ret": "error"}))
+                            sock.send(json.dumps({"ret": "reg", "result": False, "reason": 1}))
                     elif cmd == "sendlog":
-                        count = jsonMsg["count"]
-                        logindex = jsonMsg["logindex"]  # add 2019-3-27 for sulotion the missing logs bug
-                        attRecords = jsonMsg["record"]
-                        for ss in attRecords:
-                            enrollid = ss["enrollid"]
-                            time = ss["time"]
-                            mode = ss["mode"]
-                            inout = ss["inout"]
-                            ievent = ss["event"]
-                            timelog = datetime.strptime(time,"%Y-%m-%d %H:%M:%S")
-                            try:
-                                if ss["image"] is not None and len(ss["image"]) > 0:
-                                    logimage = ss["image"]
-                                    lograwjpg = base64.b64decode(logimage)
-                                    fd= datetime.now().strftime('%Y%m%d%H%M%S')
-                                    fileName=f"C:\\EnrollPhoto\\log\\{str(enrollid)}-{fd}.jpg"
-                                    with open(fileName, 'wb') as f:
-                                        f.write(lograwjpg)
-                            except:
-                                pass
+                        try:
+                            get_attendance(jsonMsg, sock)
+                        except Exception as err:
+                            print(err)
+                            sock.send(json.dumps({"ret": "sendlog", "result": False, "reason": 1}))
 
-                        server = datetime.now()  # return the servertime to synchronizes the client device time
-                        strRespone = "{\"ret\":\"sendlog\",\"result\":true,\"cloudtime\":\"" + str(server) + "\""
-                        strRespone = strRespone + ",\"access\":1"  # add the server mode to indetify the door open or not:access 1 can open, 0 can not open
-                        strRespone = strRespone + ",\"message\":\"this is the reson of access\""  # if need will display at notice
-                        strRespone = strRespone + "}"
-                        Logger.logr.info(strRespone)
-                        sock.Send(strRespone)
                     elif cmd == "senduser":
                         enrollid = jsonMsg["enrollid"]
                         username = jsonMsg["name"]  # version v1.1 add
@@ -916,7 +894,7 @@ def handler(sock):
     finally:
         pass
 
-
+from Models.DeviceStatus import DeviceStatus
 from web_socket.WebSocketPool import WebSocketPool
 def update_device(sn, device_status):
 
@@ -961,6 +939,87 @@ def get_device_info_websocket(json_node, sock_):
     time_stamp2 = time_stamp
     #endregion-----------web socket处理结束---------------------------------------------
 
+
+import uuid
+import datetime
+# from collections import defaultdict
+from Models.Records import Record,insert_record,select_all_records,select_record_by_id,update_record_by_id
+
+def get_attendance(json_node, conn):
+    sn = json_node["sn"]
+    count = json_node["count"]
+    log_index = json_node.get("logindex", -1)
+    record_all = []
+    device_status = DeviceStatus()
+    flag = False
+    if count > 0:
+        for record in json_node["record"]:
+            obj = {} # todo: 现在没有用，这个 2024年1月11日18:40:14
+            enroll_id = record["enrollid"]
+            time_str = record["time"]
+            mode = record["mode"]
+            in_out = record["inout"]
+            event = record["event"]
+            temperature = 0
+            if record.get("temp"):
+                temperature = round(record["temp"] / 10, 1)
+                obj["temperature"] = str(temperature)
+            records = {
+                'DeviceSerialNum': sn,
+                'EnrollId': enroll_id,
+                'Event': event,
+                'Intout': in_out,
+                'Mode': mode,
+                'RecordsTime': time_str,
+                'Temperature': temperature
+            }
+            if enroll_id == 99999999:
+                obj["resultStatus"] = 0
+            else:
+                obj["resultStatus"] = 1
+            obj["IdentifyType"] = "0"
+            obj["SN"] = sn
+            if record.get("image"):
+                pic_name = str(uuid.uuid4())
+                obj["face_base64"] = record["image"]
+                # Here you would need to implement your own base64 to image conversion logic
+                flag = base64_to_image(record["image"], pic_name)
+                if flag:
+                    records["Image"] = pic_name + ".jpg"
+            record_all.append(records)
+            obj["time"] = time_str
+            obj["userid"] = str(enroll_id)
+            # Rest of your logic here
+        if log_index >= 0:
+            conn.send(json.dumps({"ret":"sendlog","result":True,"count":count,"logindex":log_index,"cloudtime":str(datetime.datetime.now())}))
+        elif log_index < 0:
+            conn.send(json.dumps({"ret":"sendlog","result":True,"cloudtime":str(datetime.datetime.now())}))
+        device_status.websocket = conn
+        device_status.status = 1
+        device_status.device_sn = sn
+        update_device(sn, device_status)
+    elif count == 0:
+        conn.send(json.dumps({"ret":"sendlog","result":False,"reason":1}))
+        device_status.websocket = conn
+        device_status.status = 1
+        device_status.device_sn = sn
+        update_device(sn, device_status)
+    print(record_all)
+    for record in record_all:
+        # Here you would need to implement your own record insertion logic
+        insert_record(record)
+    global  timestamp2
+    timestamp2 = datetime.datetime.now()
+
+def base64_to_image(base64_string, pic_name):
+    try:
+        image_data = base64.b64decode(base64_string)
+        with open(os.path.join('your_image_directory', pic_name + '.jpg'), 'wb') as f:
+            f.write(image_data)
+        return True
+    except Exception as e:
+        print(f"Error occurred: {e}")
+        return False
 #region -----------启动job服务---------------------------------------------
 # import threading
 # import time
