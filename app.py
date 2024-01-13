@@ -1167,6 +1167,45 @@ def get_all_log(json_node, conn):
         insert_record(record)
 
     update_command_status(sn, "getalllog")
+
+
+def get_all_log(json_node, conn):
+    result = json_node["result"]
+    record_all = []
+    sn = json_node["sn"]
+    records = json_node["record"]
+    device_status = DeviceStatus()
+    flag = False
+
+    if result:
+        count = json_node["count"]
+        if count > 0:
+            for record in records:
+                enroll_id = record["enrollid"]
+                time_str = record["time"]
+                mode = record["mode"]
+                in_out = record["inout"]
+                event = record["event"]
+                temperature = 0.0
+                if record.get("temp") is not None:
+                    temperature = record["temp"]
+                    temperature = temperature / 100
+                    temperature = round(temperature, 1)
+
+                rec = Record(enroll_id=enroll_id, event=event, inout=in_out, mode=mode, records_time=time_str,
+                              device_serial_num=sn, temperature=temperature)
+                record_all.append(rec)
+
+            conn.send(json.dumps({"cmd": "getalllog", "stn": False}))
+            device_status.web_socket = conn
+            device_status.status = 1
+            device_status.device_sn = sn
+            update_device(sn, device_status)
+
+    for record in record_all:
+        insert_record(record)
+
+    update_command_status(sn, "getalllog")
 def update_command_status_websocket(serial, command_type):
     machine_command = find_pending_command(1, serial)
     if len(machine_command) > 0 and machine_command[0].name == command_type:
