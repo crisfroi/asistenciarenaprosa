@@ -534,7 +534,7 @@ def handler(sock):
                         update_device(sn, deviceStatus)
 
                     elif ret == "setuserinfo":
-
+                        print("下发数据" + jsonMsg)
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -543,7 +543,18 @@ def handler(sock):
                         update_device(sn, deviceStatus)
                         update_command_status_websocket(sn,"setuserinfo")
                     elif ret == "getalllog":
+                        print("获取所有打卡记录"+jsonMsg)
+                        try:
+                            get_all_log(jsonMsg, sock)
+                        except Exception as err:
+                            print(err)
+                    elif ret == "getnewlog":
 
+                        print("获取所有打卡记录 getnewlog" + jsonMsg)
+                        try:
+                            get_new_log(jsonMsg, sock)
+                        except Exception as err:
+                            print(err)
 
                         result = jsonMsg["result"]
                         if result == True:
@@ -559,9 +570,14 @@ def handler(sock):
                                 ievent = ss["event"]
                             if indexto < count:
                                 cmdstring = None
-                                cmdstring = "{\"cmd\":\"getalllog\",\"stn\":false}"
+                                cmdstring = "{\"cmd\":\"getnewlog\",\"stn\":false}"
                                 session.Send(cmdstring)
 
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
                     elif ret == "getallusers":
                         result = jsonMsg["result"]
                         if result == True:
@@ -624,29 +640,7 @@ def handler(sock):
                             pass
                         elif result == False:
                             reasoncode = jsonMsg["reason"]
-                    elif ret == "getnewlog":
-                        result = jsonMsg["result"]
-                        if result == True:
-                            count = jsonMsg["count"]
-                            indexfrom = jsonMsg["from"]
-                            indexto = jsonMsg["to"]
-                            attRecords = jsonMsg["record"]
-                            for ss in attRecords:
-                                enrollid = ss["enrollid"]
-                                time = ss["time"]
-                                mode = ss["mode"]
-                                inout = ss["inout"]
-                                ievent = ss["event"]
-                            if indexto < count:
-                                cmdstring = None
-                                cmdstring = "{\"cmd\":\"getnewlog\",\"stn\":false}"
-                                session.Send(cmdstring)
 
-                        elif result == False:
-                            reasoncode = jsonMsg["reason"]
-
-                        elif result == False:
-                            reasoncode = jsonMsg["reason"]
                     elif ret == "cleanlog":
                         result = jsonMsg["result"]
                         if result == True:
@@ -1205,7 +1199,48 @@ def get_all_log(json_node, conn):
     for record in record_all:
         insert_record(record)
 
-    update_command_status(sn, "getalllog")
+    update_command_status_websocket(sn, "getalllog")
+
+
+
+def get_new_log(json_node, conn):
+    result = json_node["result"]
+    record_all = []
+    sn = json_node["sn"]
+    records = json_node["record"]
+    device_status = DeviceStatus()
+    flag = False
+
+    if result:
+        count = json_node["count"]
+        if count > 0:
+            for record in records:
+                enroll_id = record["enrollid"]
+                time_str = record["time"]
+                mode = record["mode"]
+                in_out = record["inout"]
+                event = record["event"]
+                temperature = 0.0
+                if record.get("temp") is not None:
+                    temperature = record["temp"]
+                    temperature = temperature / 100
+                    temperature = round(temperature, 1)
+
+                rec = Record(enroll_id=enroll_id, event=event, inout=in_out, mode=mode, records_time=time_str,
+                              device_serial_num=sn, temperature=temperature)
+                record_all.append(rec)
+
+            conn.send(json.dumps({"cmd": "getnewlog", "stn": False}))
+            device_status.web_socket = conn
+            device_status.status = 1
+            device_status.device_sn = sn
+            update_device(sn, device_status)
+
+    for record in record_all:
+        insert_record(record)(record)
+
+        update_command_status_websocket(sn, "getnewlog")
+
 def update_command_status_websocket(serial, command_type):
     machine_command = find_pending_command(1, serial)
     if len(machine_command) > 0 and machine_command[0].name == command_type:
