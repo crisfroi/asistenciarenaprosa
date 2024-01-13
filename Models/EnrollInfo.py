@@ -144,3 +144,13 @@ def delete_enroll_info(id):
 def selectByBackupnum( enroll_id , backupnum):
 
     return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=backupnum)
+
+def update_by_primary_key_with_blobs(enroll_info):
+
+    info = db.session.query(EnrollInfo).get(enroll_info.id)
+    if info:
+        info.enroll_id = enroll_info.enroll_id
+        info.backupnum = enroll_info.backupnum
+        info.imagepath = enroll_info.imagepath
+        info.signatures = enroll_info.signatures
+        db.session.commit()

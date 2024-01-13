@@ -500,7 +500,6 @@ def handler(sock):
                     ret=""
 
                 if cmd is not None or len(cmd) != 0 :  # client active send data
-                    enrollid = 0
                     if cmd=="reg":
                         try:
                             get_device_info_websocket(jsonMsg,sock)
@@ -515,368 +514,316 @@ def handler(sock):
                             sock.send(json.dumps({"ret": "sendlog", "result": False, "reason": 1}))
 
                     elif cmd == "senduser":
-                        enrollid = jsonMsg["enrollid"]
-                        username = jsonMsg["name"]  # version v1.1 add
-                        backupnum = jsonMsg["backupnum"]
-                        admin = jsonMsg["admin"]
-                        if backupnum >= 20 and backupnum < 28:  # is fp
-                            fpdata = jsonMsg["record"]
-                        elif backupnum >= 0 and backupnum < 10:  # is fp
-                            fpdata = jsonMsg["record"]
-                        elif backupnum == 10:  # card
-                            carddata = jsonMsg["record"]
-                        elif backupnum == 11:  # pwd
-                            pwddata = jsonMsg["record"]
-                        elif backupnum == 50:  # aiface photo base 64
-                            photobase64 = jsonMsg["record"]
-                            # rawjpg = Convert.FromBase64String(photobase64)
-                            # System.IO.File.WriteAllBytes(
-                            #     """C:\\\\EnrollPhoto\\""" + "LF" + str(enrollid).PadLeft(8, '0') + ".jpg", rawjpg)
-                            # print("pictures saving " + """C:\\EnrollPhoto\\""" + "LF" + str(enrollid).PadLeft(8, '0') + ".jpg"]
+                        try:
+                            get_enroll_info(jsonMsg, sock)
+                        except Exception as err:
+                            print(err)
+                            sock.send(json.dumps({"ret": "senduser", "result": False, "reason": 1}))
 
-                            rawjpg = base64.b64decode(photobase64)
-                            fd = datetime.now().strftime('%Y%m%d%H%M%S')
-                            enrollidformat='{:0>8}'.format(str(enrollid))
-                            fileName = f"C:\\EnrollPhoto\\LF{enrollidformat}.jpg"
-                            with open(fileName, 'wb') as f:
-                                f.write(rawjpg)
-                            Logger.logr.info(f"pictures saving {fileName}")
-                        strRespone = "{\"ret\":\"senduser\",\"result\":true,\"enrollid\":" + str(enrollid) + ",\"backupnum\":" + str(backupnum) + "}"
-                        Logger.logr.info(strRespone)
-                        sock.send(strRespone)
-                # elif ret is not None or len(ret) != 0 :  # server send cmd and rec data
-                #     if ret == "getuserlist":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             count = jsonMsg["count"]
-                #             indexfrom = jsonMsg["from"]
-                #             indexto = jsonMsg["to"]
-                #             attRecords = jsonMsg["record"]
-                #             for ss in attRecords:
-                #                 enrollid = ss["enrollid"]
-                #                 admin = ss["admin"]
-                #                 backupnum = ss["backupnum"]
-                #                 CloudDemo.WebSocketLoader.str_userlist[
-                #                     CloudDemo.WebSocketLoader.userlistindex].enrollid = enrollid
-                #                 CloudDemo.WebSocketLoader.str_userlist[
-                #                     CloudDemo.WebSocketLoader.userlistindex].backupnum = backupnum
-                #                 CloudDemo.WebSocketLoader.userlistindex += 1
-                #             if indexto < count:
-                #                 cmdstring = None
-                #                 cmdstring = "{\"cmd\":\"getuserlist\",\"stn\":false}"
-                #                 session.Send(cmdstring)
-                #             else:
-                #                 CloudDemo.WebSocketLoader.getuserlistreturn = True
-                #
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getuserinfo":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.enrollid = jsonMsg["enrollid"]
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.name = jsonMsg["name"]  # add version 1.1
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.backupnum = jsonMsg["backupnum"]
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.admin = jsonMsg["admin"]
-                #             if CloudDemo.WebSocketLoader.tmpuserinfo.backupnum >= 20 and CloudDemo.WebSocketLoader.tmpuserinfo.backupnum < 28:  # is face
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.fpdata = jsonMsg["record"]
-                #             elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum >= 0 and CloudDemo.WebSocketLoader.tmpuserinfo.backupnum < 10:  # is fp
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.fpdata = jsonMsg["record"]
-                #             elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 10:  # card
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.password = jsonMsg["record"]
-                #             elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 11:  # pwd
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.password = jsonMsg["record"]
-                #             elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 50:  # ai face photo base 64
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.fpdata = jsonMsg["record"]
-                #             CloudDemo.WebSocketLoader.getuserinfoflag = True
-                #
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getallusers":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             count = jsonMsg["count"]
-                #             index = jsonMsg["index"]
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.enrollid = jsonMsg["enrollid"]
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.name = jsonMsg["name"]  # add version 1.1
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.backupnum = jsonMsg["backupnum"]
-                #             CloudDemo.WebSocketLoader.tmpuserinfo.admin = jsonMsg["admin"]
-                #             if CloudDemo.WebSocketLoader.tmpuserinfo.backupnum >= 0 and CloudDemo.WebSocketLoader.tmpuserinfo.backupnum < 10:  # is fp
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.fpdata = jsonMsg["record"]
-                #             elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 10:  # card
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.password = jsonMsg["record"]
-                #             elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 11:  # pwd
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.password = jsonMsg["record"]
-                #             elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 50:  # is aiface base64
-                #                 CloudDemo.WebSocketLoader.tmpuserinfo.fpdata = jsonMsg["record"]
-                #                 rawjpg = Convert.FromBase64String(CloudDemo.WebSocketLoader.tmpuserinfo.fpdata)
-                #                 System.IO.File.WriteAllBytes("""C:\\\\EnrollPhoto\\""" + "LF" + str(
-                #                     CloudDemo.WebSocketLoader.tmpuserinfo.enrollid).PadLeft(8, '0') + ".jpg", rawjpg)
-                #             if index < (count - 1):
-                #                 cmdstring = None
-                #                 cmdstring = "{\"cmd\":\"getallusers\",\"stn\":false}"
-                #                 print(cmdstring)
-                #                 print("index:" + str(index) + ";count:" + str(count) + ";"]
-                #                 session.Send(cmdstring)
-                #
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "setuserinfo":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             CloudDemo.WebSocketLoader.setuserinfoflag = True
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "deleteuser":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "cleanuser":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getusername":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             nameutf8 = jsonMsg["record"]
-                #             # utf8 change to gb2310 or ascii (option) maybe you can directly save utf8 char
-                #             # because http format usually is utf8
-                #             # var namegb2312 = LogHelper.utf8_gb2312(nameutf8)
-                #             print(nameutf8)
-                #             # //////////////////////////////////////////
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "setusername":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getnewlog":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             count = jsonMsg["count"]
-                #             indexfrom = jsonMsg["from"]
-                #             indexto = jsonMsg["to"]
-                #             attRecords = jsonMsg["record"]
-                #             for ss in attRecords:
-                #                 enrollid = ss["enrollid"]
-                #                 time = ss["time"]
-                #                 mode = ss["mode"]
-                #                 inout = ss["inout"]
-                #                 ievent = ss["event"]
-                #             if indexto < count:
-                #                 cmdstring = None
-                #                 cmdstring = "{\"cmd\":\"getnewlog\",\"stn\":false}"
-                #                 session.Send(cmdstring)
-                #
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getalllog":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             count = jsonMsg["count"]
-                #             indexfrom = jsonMsg["from"]
-                #             indexto = jsonMsg["to"]
-                #             attRecords = jsonMsg["record"]
-                #             for ss in attRecords:
-                #                 enrollid = ss["enrollid"]
-                #                 time = ss["time"]
-                #                 mode = ss["mode"]
-                #                 inout = ss["inout"]
-                #                 ievent = ss["event"]
-                #             if indexto < count:
-                #                 cmdstring = None
-                #                 cmdstring = "{\"cmd\":\"getalllog\",\"stn\":false}"
-                #                 session.Send(cmdstring)
-                #
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "cleanlog":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "initsys":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "cleanadmin":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "setdevinfo":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getdevinfo":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             deviceid = jsonMsg["deviceid"]
-                #             language = jsonMsg["language"]
-                #             volume = jsonMsg["volume"]
-                #             screensaver = jsonMsg["screensaver"]
-                #             verifymode = jsonMsg["verifymode"]
-                #             sleep = jsonMsg["sleep"]
-                #             userfpnum = jsonMsg["userfpnum"]
-                #             loghint = jsonMsg["loghint"]
-                #             reverifytime = jsonMsg["reverifytime"]
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "opendoor":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "setdevlock":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getdevlock":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             opendelay = jsonMsg["opendelay"]
-                #             doorsensor = jsonMsg["doorsensor"]
-                #             alarmdelay = jsonMsg["alarmdelay"]
-                #             threat = jsonMsg["threat"]
-                #             InputAlarm = jsonMsg["InputAlarm"]
-                #             antpass = jsonMsg["antpass"]
-                #             interlock = jsonMsg["interlock"]
-                #             mutiopen = jsonMsg["mutiopen"]
-                #             tryalarm = jsonMsg["tryalarm"]
-                #             tamper = jsonMsg["tamper"]
-                #             wgformat = jsonMsg["wgformat"]
-                #             wgoutput = jsonMsg["wgoutput"]
-                #             cardoutput = jsonMsg["cardoutput"]
-                #             # ///////////////
-                #             dayzones = jsonMsg["dayzone"]
-                #             for days in dayzones:
-                #                 day = days["day"]
-                #                 for sections in day:
-                #                     section = sections["section"]
-                #                     # save the message
-                #             # ///////////////////////////
-                #             weekzones = jsonMsg["weekzone"]
-                #             for weeks in weekzones:
-                #                 week = weeks["week"]
-                #                 for days in week:
-                #                     day = days["day"]
-                #                     # /////
-                #                     # /save the message
-                #
-                #             lockgroup = jsonMsg["lockgroup"]  # group //锁组合
-                #             for groups in lockgroup:
-                #                 group = groups["group"]
-                #                 # /////
-                #                 # /save the message
-                #             # ///////////////////////////
-                #             nopentimes = jsonMsg["nopentime"]  # normal opn time zone //
-                #             for days in nopentimes:
-                #                 nday = days["day"]
-                #                 # /////
-                #                 # /save the message
-                #
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getuserlock":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             enrollid = jsonMsg["enrollid"]
-                #             weekzone = jsonMsg["weekzone"]
-                #             group = jsonMsg["group"]
-                #             startime = jsonMsg["starttime"]
-                #             endtime = jsonMsg["endtime"]
-                #             startime2 = DateTime.Parse(startime)
-                #             endtime2 = DateTime.Parse(endtime)
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "setuserlock":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "deleteuserlock":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "cleanuserlock":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #
-                #             pass
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "disabledevice":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             CloudDemo.WebSocketLoader.disablereturn = True
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "enabledevice":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             CloudDemo.WebSocketLoader.enablereturn = True
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "getholiday":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             holidayindex = jsonMsg["index"]
-                #             holidayname = jsonMsg["name"]
-                #             startday = jsonMsg["startdate"]
-                #             endday = jsonMsg["enddate"]
-                #             idallcout = jsonMsg["idallcout"]
-                #             if idallcout > 0:
-                #                 indexfrom = jsonMsg["indexfrom"]
-                #                 indexto = jsonMsg["indexto"]
-                #                 accessids = jsonMsg["accessid"]
-                #                 for ids in accessids:
-                #                     enrollid = ids
-                #
-                #                 if indexto < idallcout:
-                #                     cmdstring = None
-                #                     cmdstring = "{\"cmd\":\"getholiday\",\"index\":" + str(holidayindex) + ",\"stn\":false}"
-                #                     session.Send(cmdstring)
-                #
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "setholiday":
-                #         result = jsonMsg["result"]
-                #         if result == True:
-                #             CloudDemo.WebSocketLoader.setholidayflag = True
-                #         elif result == False:
-                #             reasoncode = jsonMsg["reason"]
-                #     elif ret == "deleteholiday":
-                #         pass
-                #     elif ret == "cleanholiday":
-                #         pass
+                elif ret is not None or len(ret) != 0 :  # server send cmd and rec data
+                    if ret == "getuserlist":
+                        get_user_list(jsonMsg, sock)
+                    elif ret == "getuserinfo":
+                        get_user_info_websocket(jsonMsg, sock)
+
+                        sn = jsonMsg["sn"]
+                        deviceStatus=DeviceStatus()
+                        deviceStatus.device_sn = sn
+                        deviceStatus.websocket = sock
+                        deviceStatus.status = 1
+                        update_device(sn, deviceStatus)
+
+                    elif ret == "setuserinfo":
+
+                        sn = jsonMsg["sn"]
+                        deviceStatus = DeviceStatus()
+                        deviceStatus.device_sn = sn
+                        deviceStatus.websocket = sock
+                        deviceStatus.status = 1
+                        update_device(sn, deviceStatus)
+                        update_command_status_websocket(sn,"setuserinfo")
+
+                    elif ret == "getallusers":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            count = jsonMsg["count"]
+                            index = jsonMsg["index"]
+                            CloudDemo.WebSocketLoader.tmpuserinfo.enrollid = jsonMsg["enrollid"]
+                            CloudDemo.WebSocketLoader.tmpuserinfo.name = jsonMsg["name"]  # add version 1.1
+                            CloudDemo.WebSocketLoader.tmpuserinfo.backupnum = jsonMsg["backupnum"]
+                            CloudDemo.WebSocketLoader.tmpuserinfo.admin = jsonMsg["admin"]
+                            if CloudDemo.WebSocketLoader.tmpuserinfo.backupnum >= 0 and CloudDemo.WebSocketLoader.tmpuserinfo.backupnum < 10:  # is fp
+                                CloudDemo.WebSocketLoader.tmpuserinfo.fpdata = jsonMsg["record"]
+                            elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 10:  # card
+                                CloudDemo.WebSocketLoader.tmpuserinfo.password = jsonMsg["record"]
+                            elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 11:  # pwd
+                                CloudDemo.WebSocketLoader.tmpuserinfo.password = jsonMsg["record"]
+                            elif CloudDemo.WebSocketLoader.tmpuserinfo.backupnum == 50:  # is aiface base64
+                                CloudDemo.WebSocketLoader.tmpuserinfo.fpdata = jsonMsg["record"]
+                                rawjpg = Convert.FromBase64String(CloudDemo.WebSocketLoader.tmpuserinfo.fpdata)
+                                System.IO.File.WriteAllBytes("""C:\\\\EnrollPhoto\\""" + "LF" + str(
+                                    CloudDemo.WebSocketLoader.tmpuserinfo.enrollid).PadLeft(8, '0') + ".jpg", rawjpg)
+                            if index < (count - 1):
+                                cmdstring = None
+                                cmdstring = "{\"cmd\":\"getallusers\",\"stn\":false}"
+                                print(cmdstring)
+                                print("index:" + str(index) + ";count:" + str(count) + ";"]
+                                session.Send(cmdstring)
+
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+
+                    elif ret == "deleteuser":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "cleanuser":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "getusername":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            nameutf8 = jsonMsg["record"]
+                            # utf8 change to gb2310 or ascii (option) maybe you can directly save utf8 char
+                            # because http format usually is utf8
+                            # var namegb2312 = LogHelper.utf8_gb2312(nameutf8)
+                            print(nameutf8)
+                            # //////////////////////////////////////////
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "setusername":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "getnewlog":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            count = jsonMsg["count"]
+                            indexfrom = jsonMsg["from"]
+                            indexto = jsonMsg["to"]
+                            attRecords = jsonMsg["record"]
+                            for ss in attRecords:
+                                enrollid = ss["enrollid"]
+                                time = ss["time"]
+                                mode = ss["mode"]
+                                inout = ss["inout"]
+                                ievent = ss["event"]
+                            if indexto < count:
+                                cmdstring = None
+                                cmdstring = "{\"cmd\":\"getnewlog\",\"stn\":false}"
+                                session.Send(cmdstring)
+
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "getalllog":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            count = jsonMsg["count"]
+                            indexfrom = jsonMsg["from"]
+                            indexto = jsonMsg["to"]
+                            attRecords = jsonMsg["record"]
+                            for ss in attRecords:
+                                enrollid = ss["enrollid"]
+                                time = ss["time"]
+                                mode = ss["mode"]
+                                inout = ss["inout"]
+                                ievent = ss["event"]
+                            if indexto < count:
+                                cmdstring = None
+                                cmdstring = "{\"cmd\":\"getalllog\",\"stn\":false}"
+                                session.Send(cmdstring)
+
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "cleanlog":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "initsys":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "cleanadmin":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "setdevinfo":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "getdevinfo":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            deviceid = jsonMsg["deviceid"]
+                            language = jsonMsg["language"]
+                            volume = jsonMsg["volume"]
+                            screensaver = jsonMsg["screensaver"]
+                            verifymode = jsonMsg["verifymode"]
+                            sleep = jsonMsg["sleep"]
+                            userfpnum = jsonMsg["userfpnum"]
+                            loghint = jsonMsg["loghint"]
+                            reverifytime = jsonMsg["reverifytime"]
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "opendoor":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "setdevlock":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "getdevlock":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            opendelay = jsonMsg["opendelay"]
+                            doorsensor = jsonMsg["doorsensor"]
+                            alarmdelay = jsonMsg["alarmdelay"]
+                            threat = jsonMsg["threat"]
+                            InputAlarm = jsonMsg["InputAlarm"]
+                            antpass = jsonMsg["antpass"]
+                            interlock = jsonMsg["interlock"]
+                            mutiopen = jsonMsg["mutiopen"]
+                            tryalarm = jsonMsg["tryalarm"]
+                            tamper = jsonMsg["tamper"]
+                            wgformat = jsonMsg["wgformat"]
+                            wgoutput = jsonMsg["wgoutput"]
+                            cardoutput = jsonMsg["cardoutput"]
+                            # ///////////////
+                            dayzones = jsonMsg["dayzone"]
+                            for days in dayzones:
+                                day = days["day"]
+                                for sections in day:
+                                    section = sections["section"]
+                                    # save the message
+                            # ///////////////////////////
+                            weekzones = jsonMsg["weekzone"]
+                            for weeks in weekzones:
+                                week = weeks["week"]
+                                for days in week:
+                                    day = days["day"]
+                                    # /////
+                                    # /save the message
+
+                            lockgroup = jsonMsg["lockgroup"]  # group //锁组合
+                            for groups in lockgroup:
+                                group = groups["group"]
+                                # /////
+                                # /save the message
+                            # ///////////////////////////
+                            nopentimes = jsonMsg["nopentime"]  # normal opn time zone //
+                            for days in nopentimes:
+                                nday = days["day"]
+                                # /////
+                                # /save the message
+
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "getuserlock":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            enrollid = jsonMsg["enrollid"]
+                            weekzone = jsonMsg["weekzone"]
+                            group = jsonMsg["group"]
+                            startime = jsonMsg["starttime"]
+                            endtime = jsonMsg["endtime"]
+                            startime2 = DateTime.Parse(startime)
+                            endtime2 = DateTime.Parse(endtime)
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "setuserlock":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "deleteuserlock":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "cleanuserlock":
+                        result = jsonMsg["result"]
+                        if result == True:
+
+                            pass
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "disabledevice":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            CloudDemo.WebSocketLoader.disablereturn = True
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "enabledevice":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            CloudDemo.WebSocketLoader.enablereturn = True
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "getholiday":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            holidayindex = jsonMsg["index"]
+                            holidayname = jsonMsg["name"]
+                            startday = jsonMsg["startdate"]
+                            endday = jsonMsg["enddate"]
+                            idallcout = jsonMsg["idallcout"]
+                            if idallcout > 0:
+                                indexfrom = jsonMsg["indexfrom"]
+                                indexto = jsonMsg["indexto"]
+                                accessids = jsonMsg["accessid"]
+                                for ids in accessids:
+                                    enrollid = ids
+
+                                if indexto < idallcout:
+                                    cmdstring = None
+                                    cmdstring = "{\"cmd\":\"getholiday\",\"index\":" + str(holidayindex) + ",\"stn\":false}"
+                                    session.Send(cmdstring)
+
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "setholiday":
+                        result = jsonMsg["result"]
+                        if result == True:
+                            CloudDemo.WebSocketLoader.setholidayflag = True
+                        elif result == False:
+                            reasoncode = jsonMsg["reason"]
+                    elif ret == "deleteholiday":
+                        pass
+                    elif ret == "cleanholiday":
+                        pass
             except Exception as ex:
                 Logger.logr.error(ex)
 
@@ -893,7 +840,7 @@ def handler(sock):
 
     finally:
         pass
-
+#region 功能函数
 from Models.DeviceStatus import DeviceStatus
 from web_socket.WebSocketPool import WebSocketPool
 def update_device(sn, device_status):
@@ -1020,6 +967,172 @@ def base64_to_image(base64_string, pic_name):
     except Exception as e:
         print(f"Error occurred: {e}")
         return False
+
+
+import json
+import datetime
+import uuid
+
+
+def get_enroll_info(json_node, conn):
+    # TODO: Implement equivalent of "conn.getData().getClass()"
+    # enroll_id = json_node["enrollid"]
+    sn = json_node["sn"]
+    signatures1 = json_node["record"]
+    flag = False
+    device_status = DeviceStatus()
+
+    if signatures1 is None:
+        conn.send(json.dumps({"ret": "senduser", "result": False, "reason": 1}))
+        device_status.web_socket = conn
+        device_status.status = 1
+        device_status.device_sn = sn
+        update_device(sn, device_status)
+    else:
+        backupnum = json_node["backupnum"]
+        enroll_id = json_node["enrollid"]
+        name = json_node["name"]
+        roll_id = json_node["admin"]
+        signatures = json_node["record"]
+        person= {
+            'id': enroll_id,
+            'name': name,
+            'roll_id': roll_id
+        }
+
+        #person_service.select_by_primary_key(enroll_id)
+
+        if select_person_by_id(enroll_id) is None:
+            insert_person(**person)
+
+        enroll_info ={
+            'enroll_id': enroll_id,
+            'backupnum': backupnum,
+            'signatures': signatures
+        }
+
+        if backupnum == 50:
+            pic_name = str(uuid.uuid4())
+            flag = base64_to_image(json_node["record"], pic_name)
+            enroll_info["image_path"] = pic_name + ".jpg"
+
+        if selectByBackupnum(enroll_id, backupnum) is None:
+            insert_enroll_info(**enroll_info)
+
+        conn.send(json.dumps(
+            {"ret": "senduser", "result": True, "cloudtime": datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}))
+        device_status.web_socket = conn
+        device_status.status = 1
+        device_status.device_sn = sn
+        update_device(sn, device_status)
+
+    global timestamp2
+    timestamp2 = datetime.datetime.now()
+
+
+from  Models.UserTemp import UserTemp
+def get_user_list(json_node, conn):
+    user_temps = []
+
+    result = json_node["result"]
+    sn = json_node["sn"]
+    device_status = DeviceStatus()
+
+    if result:
+        count = json_node["count"]
+        records = json_node["record"]
+        if count > 0:
+            for record in records:
+                enroll_id = record["enrollid"]
+                admin = record["admin"]
+                backupnum = record["backupnum"]
+                user_temp = UserTemp(enrollId = enroll_id, backupnum=backupnum, admin=admin)
+                user_temps.append(user_temp)
+
+            conn.send(json.dumps({"cmd": "getuserlist", "stn": False}))
+            device_status.web_socket = conn
+            device_status.status = 1
+            device_status.device_sn = sn
+            update_device(sn, device_status)
+
+    for user_temp in user_temps:
+        if select_person_by_id(user_temp.enrollId) is None:
+            # person_temp = Person(id=user_temp.enrollId, name="", roll_id=user_temp.admin)
+            person_temp={
+                'id': user_temp.enrollId,
+                'name': "",
+                'roll_id': user_temp.admin
+            }
+            insert_person(**person_temp)
+
+    for user_temp in user_temps:
+        if selectByBackupnum(user_temp.enrollId, user_temp.backupnum) is None:
+            # enroll_info = EnrollInfo(enroll_id=user_temp.enrollId, backupnum=user_temp.backupnum)
+            enroll_info={
+                'enroll_id': user_temp.enrollId,
+                'backupnum': user_temp.backupnum,
+                'image_path':  "",
+                'signatures': ""
+            }
+            insert_enroll_info(**enroll_info)
+
+    update_command_status_(sn, "getuserlist")
+
+from Models.MachineCommand import MachineCommand,find_pending_command,update_command_status
+def update_command_status_(serial, command_type):
+    machine_command = find_pending_command(1, serial)
+    if len(machine_command) > 0 and machine_command[0].name == command_type:
+        update_command_status(1, 0, datetime.datetime.now(), machine_command[0].id)
+
+from Models.Person import insert_person2,update_by_primary_key
+def get_user_info_websocket(json_node, conn):
+    result = json_node["result"]
+    sn = json_node["sn"]
+    flag = False
+
+    if result:
+        backupnum = json_node["backupnum"]
+        signatures1 = json_node["record"]
+        enroll_id = json_node["enrollid"]
+        name = json_node["name"]
+        admin = json_node["admin"]
+        signatures = json_node["record"]
+
+        person = Person(id=enroll_id, name=name, roll_id=admin)
+        enroll_info = selectByBackupnum(enroll_id, backupnum)
+
+        if backupnum == 50:
+            pic_name = str(uuid.uuid4())
+            flag = base64_to_image(json_node["record"], pic_name)
+            enroll_info.image_path = pic_name + ".jpg"
+
+        if select_person_by_id(enroll_id) is None:
+
+            insert_person2(person)
+        elif select_person_by_id(enroll_id) is not None:
+            update_by_primary_key(person)
+
+        if enroll_info is None:
+            enroll_info={
+                'enroll_id': 0,
+                'backupnum': None,
+                'signatures': None,
+                'image_path': None,
+            }
+            insert_enroll_info(**enroll_info)
+        elif enroll_info is not None:
+            from Models.EnrollInfo import update_by_primary_key_with_blobs
+            enroll_info.signatures = signatures
+            update_by_primary_key_with_blobs(enroll_info)
+
+    update_command_status_websocket(sn, "getuserinfo")
+
+def update_command_status_websocket(serial, command_type):
+    machine_command = find_pending_command(1, serial)
+    if len(machine_command) > 0 and machine_command[0].name == command_type:
+       update_command_status(1, 0, datetime.datetime.now(), machine_command[0].id)
+#endregion -----------功能函数结束---------------------------------------------
+#endregion -----------web socket处理结束---------------------------------------------
 #region -----------启动job服务---------------------------------------------
 # import threading
 # import time

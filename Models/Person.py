@@ -51,6 +51,10 @@ def insert_person(**person):
     db.session.add(person)
     db.session.commit()
 
+def insert_person2(person):
+
+    db.session.add(person)
+    db.session.commit()
 
 # 查询数据
 def select_all():
@@ -73,3 +77,9 @@ def update_person_by_id(id, name=None, roll_id=None):
     if roll_id is not None:
         person.roll_id = roll_id
     db.session.commit()
+def update_by_primary_key(person):
+    person = select_person_by_id(person.id)
+    if person:
+        person.name = person.name
+        person.roll_id = person.roll_id
+        db.session.commit()

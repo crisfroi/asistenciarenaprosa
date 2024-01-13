@@ -183,7 +183,7 @@ def find_pending_command(send_status, serial):
         MachineCommand.err_count != 3
     ).all()
 
-def update_command_status( status,send_status,time,machine_command_id):
+def update_command_status(status,send_status,time,machine_command_id):
     machine_command = select_machine_command_by_id(machine_command_id)
     machine_command.status = status
     machine_command.send_status = send_status
