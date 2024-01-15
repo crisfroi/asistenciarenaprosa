@@ -33,8 +33,9 @@ class Person(db.Model):
     # 删除数据
     def delete_person_by_id(self,id):
         person = select_person_by_id(id)
-        db.session.delete(person)
-        db.session.commit()
+        if person:
+            db.session.delete(person)
+            db.session.commit()
 
 
         # 更新数据
@@ -45,7 +46,11 @@ class Person(db.Model):
         if roll_id is not None:
             person.roll_id = roll_id
         db.session.commit()
-
+    def delete_by_primary_key(self,id):
+        person = select_person_by_id(id)
+        if person:
+            db.session.delete(person)
+            db.session.commit()
 def insert_person(**person):
     person = Person(**person)
     db.session.add(person)

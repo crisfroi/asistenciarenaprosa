@@ -82,9 +82,13 @@ class EnrollInfo(db.Model):
             info.signatures = signatures
             db.session.commit()
 
-
-
     def delete_enroll_info(self,id):
+
+        info = db.session.query(EnrollInfo).get(id)
+        if info:
+            db.session.delete(info)
+            db.session.commit()
+    def delete_by_enroll_id(self,id):
 
         info = db.session.query(EnrollInfo).get(id)
         if info:
