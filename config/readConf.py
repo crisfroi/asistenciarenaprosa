@@ -18,6 +18,9 @@ class readConf(object):
         # username = config.get('db', 'username')
         # password = config.get('db', 'password')
         return  url
+    def GetUploadParam(self):
+        path_="C:/dynamicface/picture/"
+        return  path_
 if __name__ == "__main__":
     # config = configparser.ConfigParser()  # 创建对象
     # config.read("set.conf", encoding="utf-8")  # 读取配置文件，如果配置文件不存在则创建

@@ -60,7 +60,7 @@ class MachineCommand(db.Model):
             self.run_time = datetime.strptime(run_time, "%Y-%m-%d %H:%M:%S")
 
         if gmt_crate is None:
-            self.run_time = datetime.now()
+            self.gmt_crate = datetime.now()
         elif isinstance(gmt_crate, datetime):
             self.gmt_crate = gmt_crate
         else:

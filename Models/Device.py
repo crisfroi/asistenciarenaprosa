@@ -19,6 +19,9 @@ class Device(db.Model):
             'status': self.status
         }
 
+    # def __getitem__(self, index):
+    #     print("self.contents[index]")
+    #     return self.contents[index]
     def insert_device(serial_num, status):
         device = Device(serial_num=serial_num, status=status)
         db.session.add(device)
@@ -52,6 +55,7 @@ def insert_device(serial_num, status):
 
 # 查询所有设备
 def get_all_devices():
+
     return Device.query.all()
 
 # 根据主键查询设备
@@ -70,7 +74,9 @@ def update_device(id, serial_num, status):
         device.status = status
         db.session.commit()
 def update_status_by_primary_key(id,  status):
-    device = Device.query.get(id)
+
+    device = Device.query.filter_by(id=id).first()
+
     if device:
         device.status = status
         db.session.commit()

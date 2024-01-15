@@ -70,7 +70,7 @@ class EnrollInfo(db.Model):
 
     def selectByBackupnum(self, enroll_id , backupnum):
 
-        return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=backupnum)
+        return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=backupnum).first()
     # 更新记录
     def update_enroll_info(self,id, enroll_id, backupnum, imagepath, signatures):
 
@@ -143,7 +143,7 @@ def delete_enroll_info(id):
         db.session.commit()
 def selectByBackupnum( enroll_id , backupnum):
 
-    return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=backupnum)
+    return db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=backupnum).first()
 
 def update_by_primary_key_with_blobs(enroll_info):
 

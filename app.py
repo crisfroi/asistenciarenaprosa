@@ -11,7 +11,7 @@ import base64
 
 from config.readConf import readConf
 from flask_sock import Sock
-from  Helpers.log_conf import Logger
+from Helpers.log_conf import Logger
 
 from database import db
 from job.SendOrderJob import  SendOrderJob
@@ -19,6 +19,7 @@ from job.SendOrderJob import  SendOrderJob
 os.environ["FLASK_ENV"] = "development"
 os.environ["FLASK_DEBUG"] = "1"
 app = Flask(__name__)
+app.debug = True
 sock = Sock(app)
 readConf_=readConf()
 url=readConf_.GetDBParam()
@@ -28,14 +29,14 @@ app.config['SQLALCHEMY_DATABASE_URI'] = url
 # db = SQLAlchemy(app)
 db.init_app(app)
 
-import atexit
-send_order_job = SendOrderJob()
-@app.before_request
-def start_thread_once():
-    if not send_order_job.is_running():
-        send_order_job.start_thread()
-
-atexit.register(send_order_job.stop_thread)
+# import atexit
+# send_order_job = SendOrderJob()
+# @app.before_request
+# def start_thread_once():
+#     if not send_order_job.is_running():
+#         send_order_job.start_thread()
+#
+# atexit.register(send_order_job.stop_thread)
 #region-----------web 处理开始---------------------------------------------
 @app.route('/')
 def index():  # put application's code here
@@ -98,6 +99,7 @@ def create_device():
 @app.route('/device', methods=['GET'])
 def get_all_device():
     print("get all device")
+    update_status_by_primary_key(62, 1)
     device_list = get_all_devices()
     device_list = [device.to_dict() for device in device_list]  # Convert each Device to a dictionary
     return jsons.dump(Msg.success().add("device", device_list))
@@ -145,6 +147,7 @@ def add_person():
     person_temp = request.form
     pic = request.files['pic']
     path = "C:/dynamicface/picture/"
+    path=readConf().GetUploadParam()
     photo_name = ""
     new_name = ""
     if pic:
@@ -197,6 +200,7 @@ def add_person():
 
 @app.route('/getUserInfo', methods=['GET'])
 def get_user_info():
+    print("Get user info")
     device_sn = request.args.get('deviceSn')
     persons = Person.query.all()
     enrolls_prepared = []
@@ -261,8 +265,11 @@ def set_one_user_to():
     backupnum = request.args.get('backupNum', type=int)
     device_sn = request.args.get('deviceSn')
 
+    # print("Set one user to device: ", enroll_id, backupnum, device_sn)
     person = select_person_by_id(enroll_id)
     enroll_info = selectByBackupnum(enroll_id, backupnum)
+    # print("Enroll info: ", enroll_info)
+    # print("Enroll info: ", enroll_info.signatures)
     if enroll_info is not None:
         personService.set_user_to_device(enroll_id, person.name, backupnum, person.roll_id, enroll_info.signatures,device_sn)
         return jsons.dump(Msg.success())
@@ -359,6 +366,11 @@ def set_access_week():
     accessWeekService.set_access_week()
     return jsons.dump(Msg.success())
 
+from flask import send_from_directory  #2024年1月10日23:37:16
+@app.route('/img/<filename>', methods=['GET'])
+def upload_file(filename):
+    path = readConf().GetUploadParam()
+    return send_from_directory(path, filename)
 
 @app.route('/setLocckGroup', methods=['POST'])
 def set_lock_group():
@@ -478,10 +490,11 @@ def handler(sock):
     try:
         while True:
             message = sock.receive()
-            print(message)
+            print("sock:"+message)
             # for message in data:
-            reply = f"Data received as \"{message}\".  time: {datetime.now()}"
-            Logger.logr.info(reply)
+            # dt=datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
+            # reply = f"Data received as \"{message}\".  time: {dt}"
+            # print(reply)
             try:
                 #对数据进行解析
                 try:
@@ -499,15 +512,20 @@ def handler(sock):
                 except :
                     ret=""
 
+
                 if cmd is not None or len(cmd) != 0 :  # client active send data
-                    if cmd=="reg":
+                    print("cmd--:" + cmd)
+
+                    if cmd == "reg":
                         try:
+
                             get_device_info_websocket(jsonMsg,sock)
                         except Exception as err:
                             print(err)
                             sock.send(json.dumps({"ret": "reg", "result": False, "reason": 1}))
                     elif cmd == "sendlog":
                         try:
+                            print("sendlog:" + str(jsonMsg))
                             get_attendance(jsonMsg, sock)
                         except Exception as err:
                             print(err)
@@ -519,11 +537,15 @@ def handler(sock):
                         except Exception as err:
                             print(err)
                             sock.send(json.dumps({"ret": "senduser", "result": False, "reason": 1}))
-
+                    else:
+                        print("cmd未知:" + cmd)
                 elif ret is not None or len(ret) != 0 :  # server send cmd and rec data
+                    print("ret--:" + ret)
                     if ret == "getuserlist":
+                        print("getuserlist:" + str(jsonMsg))
                         get_user_list(jsonMsg, sock)
                     elif ret == "getuserinfo":
+                        print("getuserinfo:" + str(jsonMsg))
                         get_user_info_websocket(jsonMsg, sock)
                         sn = jsonMsg["sn"]
                         deviceStatus=DeviceStatus()
@@ -533,7 +555,7 @@ def handler(sock):
                         update_device(sn, deviceStatus)
 
                     elif ret == "setuserinfo":
-                        print("下发数据" + jsonMsg)
+                        print("下发数据" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -549,7 +571,7 @@ def handler(sock):
                             print(err)
                     elif ret == "getnewlog":
 
-                        print("获取所有打卡记录 getnewlog" + jsonMsg)
+                        print("获取所有打卡记录 getnewlog" + str(jsonMsg))
                         try:
                             get_new_log(jsonMsg, sock)
                         except Exception as err:
@@ -587,7 +609,7 @@ def handler(sock):
                     #         reasoncode = jsonMsg["reason"]
                     # endregion
                     elif ret == "deleteuser":
-                        print("删除人员" + jsonMsg)
+                        print("删除人员" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -596,7 +618,7 @@ def handler(sock):
                         update_device(sn, deviceStatus)
                         update_command_status_websocket(sn, "deleteuser")
                     elif ret == "initsys":
-                        print("初始化系统" + jsonMsg)
+                        print("初始化系统" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -605,7 +627,7 @@ def handler(sock):
                         update_device(sn, deviceStatus)
                         update_command_status_websocket(sn, "initsys")
                     elif ret == "setdevlock":
-                        print("设置天时间段" + jsonMsg)
+                        print("设置天时间段" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -614,7 +636,7 @@ def handler(sock):
                         update_device(sn, deviceStatus)
                         update_command_status_websocket(sn, "setdevlock")
                     elif ret == "setuserlock":
-                        print("门禁授权" + jsonMsg)
+                        print("门禁授权" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -624,7 +646,7 @@ def handler(sock):
                         update_command_status_websocket(sn, "setuserlock")
 
                     elif ret == "getdevinfo":
-                        print("设备信息" + jsonMsg)
+                        print("设备信息" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -633,7 +655,7 @@ def handler(sock):
                         update_device(sn, deviceStatus)
                         update_command_status_websocket(sn, "getdevinfo")
                     elif ret == "setusername":
-                        print("下发姓名" + jsonMsg)
+                        print("下发姓名" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -643,17 +665,17 @@ def handler(sock):
                         update_command_status_websocket(sn, "setusername")
 
                     elif ret == "reboot":
-                        print("reboot:" + jsonMsg)
+                        print("reboot:" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
                         deviceStatus.websocket = sock
                         deviceStatus.status = 1
                         update_device(sn, deviceStatus)
-                        update_command_status_websocket(sn, "deleteuser")
+                        update_command_status_websocket(sn, "reboot")
 
                     elif ret == "getdevlock":
-                        print("getdevlock:" + jsonMsg)
+                        print("getdevlock:" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -663,7 +685,7 @@ def handler(sock):
                         update_command_status_websocket(sn, "getdevlock")
 
                     elif ret == "getuserlock":
-                        print("getuserlock:" + jsonMsg)
+                        print("getuserlock:" + str(jsonMsg))
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -673,6 +695,7 @@ def handler(sock):
                         update_command_status_websocket(sn, "getuserlock")
 
                     else:
+                        print("未知命令:" + ret)
                         sn = jsonMsg["sn"]
                         deviceStatus = DeviceStatus()
                         deviceStatus.device_sn = sn
@@ -682,16 +705,17 @@ def handler(sock):
                         update_command_status_websocket(sn, ret)
 
             except Exception as ex:
-                Logger.logr.error(ex)
+                print("error:" + str(ex))
+
+                # Logger.logr.error(ex)
 
             #await websocket.send(reply)
-    except sock.exceptions.ProtocolError as e:
-
-        Logger.logr.error(e)
-    except sock.exceptions.ConnectionClosedOK:
-        Logger.logr.error('Connection closed properly')
-    except sock.exceptions.ConnectionClosedError:
-        Logger.logr.error('Connection closed with an error')
+    # except sock.exceptions.ProtocolError as e:
+    #     Logger.logr.error(e)
+    # except sock.exceptions.ConnectionClosedOK:
+    #     Logger.logr.error('Connection closed properly')
+    # except sock.exceptions.ConnectionClosedError:
+    #     Logger.logr.error('Connection closed with an error')
     except Exception as e:
         Logger.logr.error(e)
 
@@ -709,19 +733,24 @@ def update_device(sn, device_status):
 
 
 from Models.Device import Device,get_device_by_serial_num,insert_device,update_status_by_primary_key
+
 time_stamp =0
 time_stamp2=0
 def get_device_info_websocket(json_node, sock_):
     sn = json_node.get('sn')
-    print(f'Serial number: {sn}')
+
     device_status = {}
     if sn:
+
         d1 = get_device_by_serial_num(sn)
+
+        print(d1.serial_num)
         if d1 is None:
             i = insert_device(sn, 1)
             print(i)
         else:
-            update_status_by_primary_key(d1['id'], 1)
+            update_status_by_primary_key(d1.id, 1)
+
         current_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         message = json.dumps({'ret': 'reg', 'result': True, 'cloudtime': current_time})
         # emit('message', message, room=args1)
@@ -745,7 +774,7 @@ def get_device_info_websocket(json_node, sock_):
 
 
 import uuid
-import datetime
+
 # from collections import defaultdict
 from Models.Records import Record,insert_record,select_all_records,select_record_by_id,update_record_by_id
 
@@ -827,8 +856,8 @@ def base64_to_image(base64_string, pic_name):
 
 
 import json
-import datetime
-import uuid
+
+
 
 
 def get_enroll_info(json_node, conn):
@@ -1109,59 +1138,61 @@ def update_command_status_websocket(serial, command_type):
 #endregion -----------功能函数结束---------------------------------------------
 #endregion -----------web socket处理结束---------------------------------------------
 #region -----------启动job服务---------------------------------------------
-# import threading
-# import time
-# from Models.MachineCommand import MachineCommand,find_pending_command,update_command_status,update_machine_command
-# from Models.Device import Device,get_device_by_serial_num
-# class SendOrderJob(threading.Thread):
-#     def __init__(self):
-#         threading.Thread.__init__(self)
-#         self.stop_event = threading.Event()
-#         # self.machine_command_mapper = machine_command_mapper
-#         # self.device_mapper = device_mapper
-#         self.wd_list = {}  # WebSocketPool.wsDevice
-#
-#     def run(self):
-#         while not self.stop_event.is_set():
-#             for key, device_status in self.wd_list.items():
-#                 try:
-#                     in_sending = find_pending_command(0, key)
-#                     if in_sending:
-#                         pending_command = find_pending_command(1, key)
-#                         if not pending_command:
-#                             device_status.get('web_socket').send(in_sending[0].get('content'))
-#                             update_command_status(0, 1, time.time(),in_sending[0].get('id'))
-#                         elif len(pending_command) == 1:
-#                             if time.time() - pending_command[0].get('run_time') > 20:
-#                                 if pending_command[0].get('err_count') < 3:
-#                                     machine_command = pending_command[0]
-#                                     machine_command['err_count'] += 1
-#                                     machine_command['run_time'] = time.time()
-#                                     update_machine_command(**machine_command)
-#                                     device = get_device_by_serial_num(pending_command[0].get('serial'))
-#                                     if device.get('status') != 0:
-#                                         device_status.get('web_socket').send(pending_command[0].get('content'))
-#                                 else:
-#                                     machine_command = pending_command[0]
-#                                     machine_command['err_count'] += 1
-#                                     update_machine_command(**machine_command)
-#                 except Exception as e:
-#                     pass
-#             time.sleep(0.1)  # Avoid high CPU usage
-#
-#     def stop(self):
-#         self.stop_event.set()
-#
-#     def start_thread(self):
-#         self.start()
-#
-#     def stop_thread(self):
-#         self.stop()
+import threading
+import time
+from Models.MachineCommand import MachineCommand,find_pending_command,update_command_status,update_machine_command
+from Models.Device import Device,get_device_by_serial_num
+class SendOrderJob(threading.Thread):
+    def __init__(self):
+        threading.Thread.__init__(self)
+        self.stop_event = threading.Event()
+        # self.machine_command_mapper = machine_command_mapper
+        # self.device_mapper = device_mapper
+        self.wd_list = {}  # WebSocketPool.wsDevice
+
+    def run(self):
+        while not self.stop_event.is_set():
+            for key, device_status in self.wd_list.items():
+                try:
+                    in_sending = find_pending_command(0, key)
+                    if in_sending:
+                        pending_command = find_pending_command(1, key)
+                        if not pending_command:
+                            device_status.get('web_socket').send(in_sending[0].get('content'))
+                            update_command_status(0, 1, time.time(),in_sending[0].get('id'))
+                        elif len(pending_command) == 1:
+                            if time.time() - pending_command[0].get('run_time') > 20:
+                                if pending_command[0].get('err_count') < 3:
+                                    machine_command = pending_command[0]
+                                    machine_command['err_count'] += 1
+                                    machine_command['run_time'] = time.time()
+                                    update_machine_command(**machine_command)
+                                    device = get_device_by_serial_num(pending_command[0].get('serial'))
+                                    if device.get('status') != 0:
+                                        device_status.get('web_socket').send(pending_command[0].get('content'))
+                                else:
+                                    machine_command = pending_command[0]
+                                    machine_command['err_count'] += 1
+                                    update_machine_command(**machine_command)
+                except Exception as e:
+                    pass
+            time.sleep(0.1)  # Avoid high CPU usage
+
+    def stop(self):
+        self.stop_event.set()
+
+    def start_thread(self):
+        self.start()
+
+    def stop_thread(self):
+        self.stop()
 
 
 #endregion -----------启动job服务---------------------------------------------
 # python.exe -m flask run --port=7700
 # python.exe -m flask run  --host=0.0.0.0 --port=7788
+#python.exe -m flask run  --host=192.168.0.118 --port=7788
+
 if __name__ == '__main__':
     print("start")
 
