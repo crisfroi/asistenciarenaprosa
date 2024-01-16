@@ -1,7 +1,10 @@
 import threading
 import time
+from datetime import datetime
+
 from Models.MachineCommand import MachineCommand,find_pending_command,update_command_status,update_machine_command
 from Models.Device import Device,get_device_by_serial_num
+from web_socket.WebSocketPool import WebSocketPool,ws_device
 class SendOrderJob(threading.Thread):
     def __init__(self):
         threading.Thread.__init__(self)
@@ -14,7 +17,7 @@ class SendOrderJob(threading.Thread):
     def run_job(self):
         print("SendOrderJob start running")
         while not self.stop_event.is_set():
-            # print("SendOrderJob start running-----")
+            # print("SendOrderJob start running-----"+datetime.now().strftime('%Y-%m-%d %H:%M:%S') +" wd_list len:"+ str(len(self.wd_list)))
             for key, device_status in self.wd_list.items():
                 try:
                     in_sending = find_pending_command(0, key)
@@ -50,6 +53,8 @@ class SendOrderJob(threading.Thread):
 
     def start_thread(self):
         if self._thread is None or not self._thread.is_alive():
+            print("SendOrderJob start running-start_thread")
+            self.wd_list=ws_device
             self._thread = threading.Thread(target=self.run_job)
             self._thread.start()
 

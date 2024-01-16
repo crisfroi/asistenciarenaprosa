@@ -15,6 +15,7 @@ class WebSocketPool:
     @staticmethod
     def add_device_and_status(device_sn, device_status):
         ws_device[device_sn] = device_status
+        print( "add_device_and_status:" + str(len(ws_device)))
 
     @staticmethod
     async def send_message_to_device_status(sn, message):
