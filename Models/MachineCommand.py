@@ -158,7 +158,7 @@ def insert_machine_command(machine_command):
 def select_machine_command_by_id(id):
     print("select_machine_command_by_id")
     print(id)
-    return db.session.query(MachineCommand).filter_by(id=id)
+    return db.session.query(MachineCommand).filter_by(id=id).first()
 
 
 # 删除数据

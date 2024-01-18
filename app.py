@@ -750,6 +750,13 @@ def update_device_websocket(sn, device_status):
     else:
         WebSocketPool.add_device_and_status(sn, device_status)
 
+def update_command_status_websocket(serial, command_type):
+    print("serial:"+str(serial) +" command_type:"+ command_type)
+    machine_command = find_pending_command(1, serial)
+    print("update_command_status_websocket")
+    print(machine_command)
+    if len(machine_command) > 0 and machine_command[0].name == command_type:
+       update_command_status(1, 0, datetime.now(), machine_command[0].id)
 
 from Models.Device import Device,get_device_by_serial_num,insert_device,update_status_by_primary_key
 
@@ -1156,10 +1163,7 @@ def get_new_log(json_node, conn):
 
         update_command_status_websocket(sn, "getnewlog")
 
-def update_command_status_websocket(serial, command_type):
-    machine_command = find_pending_command(1, serial)
-    if len(machine_command) > 0 and machine_command[0].name == command_type:
-       update_command_status(1, 0, datetime.now(), machine_command[0].id)
+
 #endregion -----------功能函数结束---------------------------------------------
 #endregion -----------web socket处理结束---------------------------------------------
 #region -----------启动job服务--------------------------------------------- todo:舍弃 2024年1月16日11:07:11
