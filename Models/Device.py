@@ -29,19 +29,19 @@ class Device(db.Model):
 
     # 查询所有设备
     def get_all_devices(self):
-        return Device.query.all()
+        return db.session.query(Device).all()
 
     # 根据主键查询设备
     def get_device_by_id(self,id):
-        return Device.query.get(id)
+        return db.session.query(Device).filter_by(id)
 
     # 根据序列号查询设备
     def get_device_by_serial_num(self,serial_num):
-        return Device.query.filter_by(serial_num=serial_num).first()
+        return db.session.query(Device).filter_by(serial_num=serial_num).first()
 
     # 更新设备信息
     def update_device(self,id, serial_num, status):
-        device = Device.query.get(id)
+        device = db.session.query(Device).filter_by(id)
         if device:
             device.serial_num = serial_num
             device.status = status
@@ -60,22 +60,21 @@ def get_all_devices():
 
 # 根据主键查询设备
 def get_device_by_id(id):
-    return Device.query.get(id)
+    return db.session.query(Device).filter_by(id)
 
 # 根据序列号查询设备
 def get_device_by_serial_num(serial_num):
-    return Device.query.filter_by(serial_num=serial_num).first()
+    return db.session.query(Device).filter_by(serial_num=serial_num).first()
 
 # 更新设备信息
 def update_device(id, serial_num, status):
-    device = Device.query.get(id)
+    device = db.session.query(Device).filter_by(id)
     if device:
         device.serial_num = serial_num
         device.status = status
         db.session.commit()
 def update_status_by_primary_key(id,  status):
-
-    device = Device.query.filter_by(id=id).first()
+    device = db.session.query(Device).filter_by(id=id).first()
 
     if device:
         device.status = status

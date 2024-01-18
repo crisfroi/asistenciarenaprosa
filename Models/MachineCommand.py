@@ -94,7 +94,7 @@ class MachineCommand(db.Model):
         else:
             print(f"No machine command found with id {machine_command_id}")
 
-    def update_machine_command(self,  **kwargs):
+    def update_machine_command2(self,  **kwargs):
         # 检索特定的MachineCommand记录
         machine_command = db.session.query(MachineCommand).filter_by(id=self.id).first()
         if machine_command:
@@ -117,7 +117,7 @@ class MachineCommand(db.Model):
 
     # 查询数据
     def select_machine_command_by_id(self,id):
-        return MachineCommand.query.get(id)
+        return db.session.query(MachineCommand).get(id)
 
     # 删除数据
     def delete_machine_command_by_id(self,id):
@@ -134,7 +134,7 @@ class MachineCommand(db.Model):
 
     # 查找待处理的命令
     def find_pending_command(self,send_status, serial):
-        return MachineCommand.query.filter(
+        return db.session.query(MachineCommand).filter(
             MachineCommand.status == 0,
             MachineCommand.send_status == send_status,
             MachineCommand.serial == serial,
@@ -156,7 +156,9 @@ def insert_machine_command(machine_command):
 
 # 查询数据
 def select_machine_command_by_id(id):
-    return MachineCommand.query.get(id)
+    print("select_machine_command_by_id")
+    print(id)
+    return db.session.query(MachineCommand).filter_by(id=id)
 
 
 # 删除数据
@@ -176,12 +178,22 @@ def update_machine_command_by_id(id, **kwargs):
 
 # 查找待处理的命令
 def find_pending_command(send_status, serial):
-    return MachineCommand.query.filter(
-        MachineCommand.status == 0,
-        MachineCommand.send_status == send_status,
-        MachineCommand.serial == serial,
-        MachineCommand.err_count != 3
-    ).all()
+    try:
+        # print("find_pending_command")
+        ret=db.session.query(MachineCommand).filter(
+            MachineCommand.status == 0,
+            MachineCommand.send_status == send_status,
+            MachineCommand.serial == serial,
+            MachineCommand.err_count != 3
+        ).all()
+
+        # print(ret)
+        return ret
+    except Exception as ex:
+        print(ex)
+        import traceback
+        traceback.print_exc()
+        return None
 
 def update_command_status(status,send_status,time,machine_command_id):
     machine_command = select_machine_command_by_id(machine_command_id)
@@ -203,6 +215,27 @@ def update_machine_command( **kwargs):
             setattr(machine_command, key, value)
 
     # 保存更改
+        db.session.commit()
+    else:
+        print(f"No machine command found with id {id}")
+
+def update_machine_command_o(machine_command):
+    id =machine_command.id
+    if id is None:
+        print("No id provided")
+        return
+    # 检索特定的MachineCommand记录
+    machine_command_ = db.session.query(MachineCommand).filter_by(id=id).first()
+    if machine_command_:
+        machine_command_.serial = machine_command.serial
+        machine_command_.name = machine_command.name
+        machine_command_.content =  machine_command.content
+        machine_command_.status =  machine_command.status
+        machine_command_.send_status = machine_command.send_status
+        machine_command_.err_count =  machine_command.err_count
+        machine_command_.run_time =  machine_command.run_time
+        machine_command_.gmt_crate =  machine_command.gmt_crate
+        machine_command_.gmt_modified =  machine_command.gmt_modified
         db.session.commit()
     else:
         print(f"No machine command found with id {id}")

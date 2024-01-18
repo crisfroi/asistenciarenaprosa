@@ -1,7 +1,7 @@
 class DeviceStatus:
-    def __init__(self, device_sn=None, web_socket=None, status=None):
+    def __init__(self, device_sn=None, websocket=None, status=None):
         self.device_sn = device_sn
-        self.websocket = web_socket  # This should be an instance of a WebSocket class
+        self.websocket = websocket  # This should be an instance of a WebSocket class
         self.status = status
 
     def setWebSocket(self, websocket):

@@ -62,10 +62,17 @@ class PersonServiceImpl():
                 # machine_command.gmt_create = datetime.now()
                 # machine_command.gmt_modified = datetime.now()
 
-                machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":"{admin}","record":"{records}"}}'
+                if self.is_number(records):
+                    machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":{records}}}'
+                else:
+                    machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":"{records}"}}'
 
                 if backupnum == 11 or backupnum == 10:
-                    machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":"{admin}","record":“{records}"}}'
+                    if self.is_number(records):
+                        machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":{records}}}'
+                    else:
+                        machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":“{records}"}}'
+
 
                 self.machine_command.insert(machine_command)
             else:
@@ -129,15 +136,27 @@ class PersonServiceImpl():
             machine_command.serial = device_sn
             machine_command.gmt_create = datetime.now()
             machine_command.gmt_modified = datetime.now()
-
-            machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":“{admin}”,"record":"{record}"}}'
+            if self.is_number(record):
+                machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":{record}}}'
+            else:
+                machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":"{record}"}}'
 
             if backupnum == 11 or backupnum == 10:
-                machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":”{admin}“,"record":“{record}”}}'
+
+                if self.is_number(record):
+                    machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":{record}}}'
+                else:
+                    machine_command.content = f'{{"cmd":"setuserinfo","enrollid":{enroll_id},"name":"{name}","backupnum":{backupnum},"admin":{admin},"record":“{record}”}}'
+
 
             self.machine_command.insert(machine_command)
 
-
+    def is_number(s):
+        try:
+            float(s)
+            return True
+        except ValueError:
+            return False
     def get_signature(self, enroll_id, device_sn, backupnum):
         asyncio.sleep(0.4)
         message = f'{{"cmd":"getuserinfo","enrollid":{enroll_id},"backupnum":0}}'

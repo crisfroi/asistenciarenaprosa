@@ -56,7 +56,9 @@ class LogHelper:
             LogHelper.logger(fileName,content)
 
         except:
-            pass
+            import traceback
+            traceback.print_exc()
+
         finally:
             # sw.Close()
             pass
@@ -103,7 +105,8 @@ class LogHelper:
             fileName = currentPath + "/Flow_" + datetime.datetime.now().strftime("%Y-%m-%d") + ".Log"
             LogHelper.logger(fileName, msg)
         except:
-            pass
+            import traceback
+            traceback.print_exc()
         finally:
             pass
 
