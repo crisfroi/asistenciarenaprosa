@@ -63,10 +63,10 @@ def insert_person2(person):
 
 # 查询数据
 def select_all():
-    return Person.query.all()
+    return db.session.query(Person).all()
 
 def select_person_by_id(id):
-    return Person.query.get(id)
+    return  db.session.query(Person).get(id)
 # 删除数据
 def delete_person_by_id(id):
     person = select_person_by_id(id)

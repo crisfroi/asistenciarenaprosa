@@ -90,7 +90,7 @@ def delete_access_day(id):
 
 
 def get_all_access_days():
-    return AccessDay.query.all()
+    return  db.session.query(AccessDay).all()
 
 
 
