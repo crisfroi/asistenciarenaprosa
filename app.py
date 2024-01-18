@@ -148,7 +148,7 @@ def send_ws():
 def add_person():
     person_temp = request.form
     pic = request.files['pic']
-    path = "C:/dynamicface/picture/"
+    # path = "C:/dynamicface/picture/"
     path=readConf().GetUploadParam()
     photo_name = ""
     new_name = ""
@@ -873,7 +873,7 @@ def get_attendance(json_node, conn):
 def base64_to_image(base64_string, pic_name):
     try:
         image_data = base64.b64decode(base64_string)
-        with open(os.path.join('your_image_directory', pic_name + '.jpg'), 'wb') as f:
+        with open(os.path.join(readConf_.GetUploadParam(), pic_name + '.jpg'), 'wb') as f:
             f.write(image_data)
         return True
     except Exception as e:
