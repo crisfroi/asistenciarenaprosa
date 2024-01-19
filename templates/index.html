@@ -551,7 +551,7 @@
 					<!-- 模态框的尾部 -->
 					<div class="modal-footer">
 						<button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-						<button type="submit" class="btn btn-primary" id="save">Save</button>
+						<button type="submit" class="btn btn-primary" id="addPerson_btu">Save</button>
 					</div>
 				</form>
 			</div>
@@ -771,7 +771,36 @@
 				}
 			});
 		}
-		
+
+        //add 员工 2024年1月19日19:14:13
+        $("#addPerson_btu").click(function(){
+			//1.模态框中的表单数据提交给数据库进行保存
+			//2.发送ajax请求保存员工数据
+			//alert($("#empAddModal form").serialize());
+
+			//1.判断之前的用户名校验是否成功，否则就不往下走
+
+			$.ajax({
+				url:"{{ APP_PATH }}"+"/addPerson",
+				type:"POST",
+				data:$("#form").serialize(),
+
+                success:function(result){
+					 	if(result.code == 100){
+						//alert(result.msg);
+						//员工保存成功
+						//1.关闭模态框
+						$("#addUserModal").modal('hide');
+						//2.跳转到最后一页
+						alert(result.msg);
+						//回到当前页
+						to_page(currentPage);
+					 }else{
+						 alert("id existed！");
+					}
+				}
+			});
+		});
 		//解析显示员工信息
 		function build_emp_table(result){
 			$("#emps_table tbody").empty();

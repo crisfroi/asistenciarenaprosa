@@ -11,9 +11,9 @@ class UserLockService:
     def set_user_lock(self, user_lock, start_time, end_time):
         print(user_lock)
         record = {
-            "enrollid": user_lock["enrollId"],  # enroll_id,
-            "weekzone": user_lock["weekZone"],
-            "group": user_lock["group"],
+            "enrollid": int(user_lock["enrollId"]),  # user_lock["enrollId"],  # enroll_id,
+            "weekzone": int(user_lock["weekZone"]),  # user_lock["weekZone"],
+            "group": int(user_lock["group"]),
             "starttime": f"{start_time} 00:00:00",
             "endtime": f"{end_time} 00:00:00"
         }

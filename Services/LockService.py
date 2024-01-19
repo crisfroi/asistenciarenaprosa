@@ -16,12 +16,13 @@ class LockGroupService:
         #     {"group": lock_group.group4},
         #     {"group": lock_group.group5}
         # ]
+
         groups = [
-            {"group": lock_group['group1']},
-            {"group": lock_group['group2']},
-            {"group": lock_group['group3']},
-            {"group": lock_group['group4']},
-            {"group": lock_group['group5']}
+            {"group": self.retNumber(lock_group['group1'])},
+            {"group": self.retNumber(lock_group['group2'])},
+            {"group": self.retNumber(lock_group['group3'])},
+            {"group": self.retNumber(lock_group['group4'])},
+            {"group": self.retNumber(lock_group['group5'])}
         ]
         message = {"cmd": "setdevlock", "lockgroup": groups}
         message_str = json.dumps(message)
@@ -32,3 +33,7 @@ class LockGroupService:
                                              err_count=0, serial=device.serial_num)
             self.session.add(machine_command)
         self.session.commit()
+    def retNumber(self,group):
+        if isinstance(group, int):
+            return group
+        return 0

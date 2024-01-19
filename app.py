@@ -196,7 +196,14 @@ def add_person():
             'signatures': base64_str
         }
         insert_enroll_info(**enroll_info_temp)
-
+    else:
+        enroll_info_temp = {
+            'backupnum': 50,
+            'enroll_id': person_temp.get('userId'),
+            'imagepath': "",
+            'signatures': ""
+        }
+        insert_enroll_info(**enroll_info_temp)
     return jsons.dump(Msg.success())
 
 
@@ -337,7 +344,7 @@ def getAllLog():
 @app.route('/getNewLog', methods=['GET'])
 def get_new_log():
     device_sn = request.args.get('deviceSn')
-    message = '{"cmd": "getnewlog", "stn": True}'
+    message = '{"cmd": "getnewlog", "stn": true}'
     machine_command = MachineCommand(content=message, name="getnewlog", status=0, send_status=0, err_count=0,serial=device_sn)
     machine_command.insert_machine_command(machine_command)
     return jsons.dump(Msg.success())
@@ -576,7 +583,7 @@ def handler(sock):
                         update_device_websocket(sn, deviceStatus)
                         update_command_status_websocket(sn,"setuserinfo")
                     elif ret == "getalllog":
-                        print("获取所有打卡记录"+jsonMsg)
+                        print("获取所有打卡记录"+ str(jsonMsg))
                         try:
                             get_all_log(jsonMsg, sock)
                         except Exception as err:
