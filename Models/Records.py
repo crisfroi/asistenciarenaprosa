@@ -34,7 +34,10 @@ class Record(db.Model):
 def insert_record(record):
     db.session.add(record)
     db.session.commit()
-
+def insert_record2(**record):
+    record = Record(**record)
+    db.session.add(record)
+    db.session.commit()
 
 def select_record_by_id(id):
     return Record.query.get(id)

@@ -71,7 +71,7 @@ from Models.AccessDay import AccessDay,insert_access_day,get_all_access_days,get
 from Models.AccessWeek import AccessWeek, insert_access_week, get_all_access_weeks, get_access_week_by_id
 from Models.LockGroup import LockGroup
 from Models.UserLock import UserLock
-from Models.Records import Record, insert_record,select_all_records
+from Models.Records import Record, insert_record,select_all_records,insert_record2
 from Models.Msg import Msg
 
 from Services.PersonService import PersonService,PersonServiceImpl
@@ -537,7 +537,8 @@ def handler(sock):
                             print(err)
                             import traceback
                             traceback.print_exc()
-                            sock.send(json.dumps({"ret": "reg", "result": False, "reason": 1}))
+                            # sock.send(json.dumps({"ret": "reg", "result": False, "reason": 1}))
+                            sock.send("{\"ret\":\"reg\",\"result\":false,\"reason\":1}")
                     elif cmd == "sendlog":
                         try:
                             print("sendlog:" + str(jsonMsg))
@@ -546,8 +547,8 @@ def handler(sock):
                             print(err)
                             import traceback
                             traceback.print_exc()
-                            sock.send(json.dumps({"ret": "sendlog", "result": False, "reason": 1}))
-
+                            #sock.send(json.dumps({"ret": "sendlog", "result": False, "reason": 1}))
+                            sock.send("{\"ret\":\"sendlog\",\"result\":false,\"reason\":1}")
                     elif cmd == "senduser":
                         try:
                             get_enroll_info(jsonMsg, sock)
@@ -555,7 +556,8 @@ def handler(sock):
                             print(err)
                             import traceback
                             traceback.print_exc()
-                            sock.send(json.dumps({"ret": "senduser", "result": False, "reason": 1}))
+                            # sock.send(json.dumps({"ret": "senduser", "result": False, "reason": 1}))
+                            sock.send("{\"ret\":\"senduser\",\"result\":false,\"reason\":1}")
                     else:
                         print("cmd未知:" + cmd)
                 elif len(ret) != 0 :  # server send cmd and rec data
@@ -857,9 +859,9 @@ def get_attendance(json_node, conn):
             obj["userid"] = str(enroll_id)
             # Rest of your logic here
         if log_index >= 0:
-            conn.send(json.dumps({"ret":"sendlog","result":True,"count":count,"logindex":log_index,"cloudtime":str(datetime.datetime.now())}))
+            conn.send(json.dumps({"ret":"sendlog","result":True,"count":count,"logindex":log_index,"cloudtime":str(datetime.now())}))
         elif log_index < 0:
-            conn.send(json.dumps({"ret":"sendlog","result":True,"cloudtime":str(datetime.datetime.now())}))
+            conn.send(json.dumps({"ret":"sendlog","result":True,"cloudtime":str(datetime.now())}))
         device_status.websocket = conn
         device_status.status = 1
         device_status.device_sn = sn
@@ -873,9 +875,9 @@ def get_attendance(json_node, conn):
     print(record_all)
     for record in record_all:
         # Here you would need to implement your own record insertion logic
-        insert_record(record)
-    global  timestamp2
-    timestamp2 = datetime.datetime.now()
+        insert_record2(**record) # dict 保存 2024年1月22日13:25:02
+    global timestamp2
+    timestamp2 = datetime.now()
 
 def base64_to_image(base64_string, pic_name):
     try:
@@ -941,14 +943,14 @@ def get_enroll_info(json_node, conn):
             insert_enroll_info(**enroll_info)
 
         conn.send(json.dumps(
-            {"ret": "senduser", "result": True, "cloudtime": datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}))
+            {"ret": "senduser", "result": True, "cloudtime": datetime.now().strftime('%Y-%m-%d %H:%M:%S')}))
         device_status.websocket = conn
         device_status.status = 1
         device_status.device_sn = sn
         update_device_websocket(sn, device_status)
 
     global timestamp2
-    timestamp2 = datetime.datetime.now()
+    timestamp2 = datetime.now()
 
 
 from  Models.UserTemp import UserTemp
