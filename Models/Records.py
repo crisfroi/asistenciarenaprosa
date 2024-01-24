@@ -30,6 +30,18 @@ class Record(db.Model):
                f"intOut={self.intOut}, event={self.event}, device_serial_num={self.device_serial_num}, " \
                f"temperature={self.temperature}, image={self.image}]"
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "enroll_id": self.enroll_id,
+            "records_time": self.records_time,
+            "mode": self.mode,
+            "intOut": self.intOut,
+            "event": self.event,
+            "device_serial_num": self.device_serial_num,
+            "temperature": self.temperature,
+            "image": self.image
+        }
 
 def insert_record(record):
     db.session.add(record)
@@ -40,7 +52,7 @@ def insert_record2(**record):
     db.session.commit()
 
 def select_record_by_id(id):
-    return Record.query.get(id)
+    return  db.session.query(Record).get(id)
 
 
 def delete_record_by_id(id):
@@ -56,4 +68,4 @@ def update_record_by_id(id, **kwargs):
     db.session.commit()
 
 def select_all_records():
-    return Record.query.all()
+    return db.session.query(Record).all()

@@ -423,7 +423,9 @@ def get_all_person_from_db():
 def get_all_log_from_db():
     pn = request.args.get('pn', default=1, type=int)
     records = select_all_records()
+    records = [record.to_dict() for record in records]
     pageInfo=PageInfo(records,5)
+    print(pageInfo)
     return jsons.dump(Msg.success().add("pageInfo", pageInfo))
 
 @app.route('/accessDays', methods=['GET'])
@@ -937,7 +939,7 @@ def get_enroll_info(json_node, conn):
         if backupnum == 50:
             pic_name = str(uuid.uuid4())
             flag = base64_to_image(json_node["record"], pic_name)
-            enroll_info["image_path"] = pic_name + ".jpg"
+            enroll_info["imagepath"] = pic_name + ".jpg"
 
         if selectByBackupnum(enroll_id, backupnum) is None:
             insert_enroll_info(**enroll_info)
@@ -998,7 +1000,7 @@ def get_user_list(json_node, conn):
             enroll_info={
                 'enroll_id': user_temp.enrollId,
                 'backupnum': user_temp.backupnum,
-                'image_path':  "",
+                'imagepath':  "",
                 'signatures': ""
             }
             insert_enroll_info(**enroll_info)
@@ -1031,7 +1033,7 @@ def get_user_info_websocket(json_node, conn):
         if backupnum == 50:
             pic_name = str(uuid.uuid4())
             flag = base64_to_image(json_node["record"], pic_name)
-            enroll_info.image_path = pic_name + ".jpg"
+            enroll_info.imagepath = pic_name + ".jpg"
 
         if select_person_by_id(enroll_id) is None:
 
@@ -1044,7 +1046,7 @@ def get_user_info_websocket(json_node, conn):
                 'enroll_id': 0,
                 'backupnum': None,
                 'signatures': None,
-                'image_path': None,
+                'imagepath': None,
             }
             insert_enroll_info(**enroll_info)
         elif enroll_info is not None:
@@ -1078,7 +1080,7 @@ def get_all_log(json_node, conn):
                     temperature = temperature / 100
                     temperature = round(temperature, 1)
 
-                rec = Record(enroll_id=enroll_id, event=event, inout=in_out, mode=mode, records_time=time_str,
+                rec = Record(enroll_id=enroll_id, event=event, intOut=in_out, mode=mode, records_time=time_str,
                               device_serial_num=sn, temperature=temperature)
                 record_all.append(rec)
 
@@ -1117,7 +1119,7 @@ def get_all_log(json_node, conn):
                     temperature = temperature / 100
                     temperature = round(temperature, 1)
 
-                rec = Record(enroll_id=enroll_id, event=event, inout=in_out, mode=mode, records_time=time_str,
+                rec = Record(enroll_id=enroll_id, event=event, intOut=in_out, mode=mode, records_time=time_str,
                               device_serial_num=sn, temperature=temperature)
                 record_all.append(rec)
 
@@ -1157,7 +1159,7 @@ def get_new_log(json_node, conn):
                     temperature = temperature / 100
                     temperature = round(temperature, 1)
 
-                rec = Record(enroll_id=enroll_id, event=event, inout=in_out, mode=mode, records_time=time_str,
+                rec = Record(enroll_id=enroll_id, event=event, intOut=in_out, mode=mode, records_time=time_str,
                               device_serial_num=sn, temperature=temperature)
                 record_all.append(rec)
 
