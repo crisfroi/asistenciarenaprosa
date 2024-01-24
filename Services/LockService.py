@@ -34,6 +34,8 @@ class LockGroupService:
             self.session.add(machine_command)
         self.session.commit()
     def retNumber(self,group):
-        if isinstance(group, int):
-            return group
-        return 0
+        try:
+            return int(group)
+        except:
+            return 0
+
