@@ -106,6 +106,7 @@ def insert_enroll_info(**info):
     db.session.add(info)
     db.session.commit()
 
+
 # 查询所有记录
 # def get_all_enroll_info():
 #     session = db.Session()
@@ -136,7 +137,15 @@ def update_enroll_info(id, enroll_id, backupnum, imagepath, signatures):
         info.signatures = signatures
         db.session.commit()
 
-    # 删除记录
+def update_enroll_info2(enroll_id, imagepath, signatures): #新加 2024年1月25日10:41:03
+
+    info = db.session.query(EnrollInfo).filter_by(enroll_id=enroll_id, backupnum=50)
+    if info:
+        for info in info:
+            info.imagepath = imagepath
+            info.signatures = signatures
+            db.session.commit()
+
 
 
 def delete_enroll_info(id):

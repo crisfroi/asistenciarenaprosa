@@ -66,7 +66,7 @@ def index2():
 from Models.Device import Device, insert_device, get_all_devices, get_device_by_id, get_device_by_serial_num, update_device
 from Models.Person import Person, insert_person, select_person_by_id, delete_person_by_id, update_person_by_id,select_all
 from Models.MachineCommand import MachineCommand, insert_machine_command, select_machine_command_by_id
-from Models.EnrollInfo import EnrollInfo, insert_enroll_info, get_all_enroll_info,selectByBackupnum
+from Models.EnrollInfo import EnrollInfo, insert_enroll_info, get_all_enroll_info,selectByBackupnum,update_enroll_info2
 from Models.AccessDay import AccessDay,insert_access_day,get_all_access_days,get_access_day_by_id
 from Models.AccessWeek import AccessWeek, insert_access_week, get_all_access_weeks, get_access_week_by_id
 from Models.LockGroup import LockGroup
@@ -900,7 +900,7 @@ import json
 
 
 def get_enroll_info(json_node, conn):
-    # TODO: Implement equivalent of "conn.getData().getClass()"
+
     # enroll_id = json_node["enrollid"]
     sn = json_node["sn"]
     signatures1 = json_node["record"]
@@ -943,6 +943,8 @@ def get_enroll_info(json_node, conn):
 
         if selectByBackupnum(enroll_id, backupnum) is None:
             insert_enroll_info(**enroll_info)
+        else:
+            update_enroll_info2(enroll_id,enroll_info["imagepath"],enroll_info["signatures"]) # 更新，2024年1月25日10:31:19 新加
 
         conn.send(json.dumps(
             {"ret": "senduser", "result": True, "cloudtime": datetime.now().strftime('%Y-%m-%d %H:%M:%S')}))
