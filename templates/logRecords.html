@@ -193,7 +193,7 @@
 				data:"pn="+pn,
 				type:"GET",
 				success:function(result){
-					//console.log(result);
+					console.log(result);
 					// 1. 解析并显示员工数据
 					build_emp_table(result);
 					// 2. 解析并显示分类信息
@@ -220,7 +220,7 @@
 				var eventTd = $("<td></td>").append(item.event);	
 				var deviceTd = $("<td></td>").append(item.device_serial_num);
 				var temperature = $("<td></td>").append(item.temperature);
-				var image = $("<td></td>").append( "<img style='width:60px; height:60px;' src='"+"{{ APP_PATH }}"+"/img/"+item.image+"'/>");
+				var image = $("<td></td>").append( "<img style='width:60px; height:60px;' src='"+"{{ APP_PATH }}"+"img/"+item.image+"'/>");
 				//append方法执行完后仍返回原来的元素
 				$("<tr></tr>").append(numTd)
 					.append(empIdTd)

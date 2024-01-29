@@ -425,7 +425,7 @@ def get_all_log_from_db():
     records = select_all_records()
 
     records = [record.to_dict() for record in records]
-    # print(records)
+    print(records)
     pageInfo=PageInfo(records,5)
     # print(pageInfo)
     return jsons.dump(Msg.success().add("pageInfo", pageInfo))
@@ -503,7 +503,7 @@ def handler(sock):
     try:
         while True:
             message = sock.receive()
-            print("sock:"+message)
+            # print("sock:"+message)
             # for message in data:
             # dt=datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
             # reply = f"Data received as \"{message}\".  time: {dt}"
@@ -545,7 +545,7 @@ def handler(sock):
                             sock.send("{\"ret\":\"reg\",\"result\":false,\"reason\":1}")
                     elif cmd == "sendlog":
                         try:
-                            print("sendlog:" + str(jsonMsg))
+                            # print("sendlog:" + str(jsonMsg))
                             get_attendance(jsonMsg, sock)
                         except Exception as err:
                             print(err)
@@ -837,13 +837,13 @@ def get_attendance(json_node, conn):
                 temperature = round(record["temp"] / 10, 1)
                 obj["temperature"] = str(temperature)
             records = {
-                'DeviceSerialNum': sn,
-                'EnrollId': enroll_id,
-                'Event': event,
-                'Intout': in_out,
-                'Mode': mode,
-                'RecordsTime': time_str,
-                'Temperature': temperature
+                'device_serial_num': sn,
+                'enroll_id': enroll_id,
+                'event': event,
+                'intOut': in_out,
+                'mode': mode,
+                'records_time': time_str,
+                'temperature': temperature
             }
             if enroll_id == 99999999:
                 obj["resultStatus"] = 0
@@ -851,12 +851,14 @@ def get_attendance(json_node, conn):
                 obj["resultStatus"] = 1
             obj["IdentifyType"] = "0"
             obj["SN"] = sn
-            if record.get("image"):
+            if record["image"]:
                 pic_name = str(uuid.uuid4())
                 obj["face_base64"] = record["image"]
                 flag = base64_to_image(record["image"], pic_name)
-                if flag:
-                    records["Image"] = pic_name + ".jpg"
+                # if flag:
+                records["image"] = pic_name + ".jpg"
+            print("records====1")
+            print(records)
             record_all.append(records)
             obj["time"] = time_str
             obj["userid"] = str(enroll_id)
