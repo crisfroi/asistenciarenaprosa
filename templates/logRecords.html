@@ -193,7 +193,7 @@
 				data:"pn="+pn,
 				type:"GET",
 				success:function(result){
-					//console.log(result);
+					console.log(result);
 					// 1. 解析并显示员工数据
 					build_emp_table(result);
 					// 2. 解析并显示分类信息
@@ -213,17 +213,18 @@
 				//alert(item.empName);
 				
 				var numTd = $("<td></td>").append(i++);
-				var empIdTd = $("<td></td>").append(item.enrollId);
-				var recordsTimeTd = $("<td></td>").append(item.recordsTime);
+				var empIdTd = $("<td></td>").append(item.enroll_id);
+				var recordsTimeTd = $("<td></td>").append(item.records_time);
 				var modeTd = $("<td></td>").append(item.mode);
 				var intoutTd = $("<td></td>").append(item.intout == 0 ? "In" : "Out");
 				var eventTd = $("<td></td>").append(item.event);	
-				var deviceTd = $("<td></td>").append(item.deviceSerialNum);
+				var deviceTd = $("<td></td>").append(item.device_serial_num);
 				var temperature = $("<td></td>").append(item.temperature);
 				var image = $("<td></td>").append( "<img style='width:60px; height:60px;' src='"+"{{ APP_PATH }}"+"/img/"+item.image+"'/>");
 				//append方法执行完后仍返回原来的元素
 				$("<tr></tr>").append(numTd)
 					.append(empIdTd)
+
 					.append(recordsTimeTd)
 					.append(modeTd)
 					.append(intoutTd)
@@ -633,6 +634,11 @@
 				 });
 			}
 		});
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:20`;
+        }
 	</script>
 </body>
 </html>

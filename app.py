@@ -423,9 +423,11 @@ def get_all_person_from_db():
 def get_all_log_from_db():
     pn = request.args.get('pn', default=1, type=int)
     records = select_all_records()
+
     records = [record.to_dict() for record in records]
+    print(records)
     pageInfo=PageInfo(records,5)
-    print(pageInfo)
+    # print(pageInfo)
     return jsons.dump(Msg.success().add("pageInfo", pageInfo))
 
 @app.route('/accessDays', methods=['GET'])
@@ -852,7 +854,6 @@ def get_attendance(json_node, conn):
             if record.get("image"):
                 pic_name = str(uuid.uuid4())
                 obj["face_base64"] = record["image"]
-                # Here you would need to implement your own base64 to image conversion logic
                 flag = base64_to_image(record["image"], pic_name)
                 if flag:
                     records["Image"] = pic_name + ".jpg"
@@ -876,7 +877,6 @@ def get_attendance(json_node, conn):
         update_device_websocket(sn, device_status)
     print(record_all)
     for record in record_all:
-        # Here you would need to implement your own record insertion logic
         insert_record2(**record) # dict 保存 2024年1月22日13:25:02
     global timestamp2
     timestamp2 = datetime.now()

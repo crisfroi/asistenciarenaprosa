@@ -1,4 +1,5 @@
 from database import db
+from datetime import datetime
 # class Records:
 #     def __init__(self, id=None, enroll_id=None, records_time=None, mode=None,
 #                  intout=None, event=None, device_serial_num=None, temperature=None, image=None):
@@ -31,10 +32,12 @@ class Record(db.Model):
                f"temperature={self.temperature}, image={self.image}]"
 
     def to_dict(self):
+        print("self.records_time")
+        print(self.records_time)
         return {
             "id": self.id,
             "enroll_id": self.enroll_id,
-            "records_time": self.records_time,
+            "records_time": str(self.records_time),
             "mode": self.mode,
             "intOut": self.intOut,
             "event": self.event,
@@ -43,6 +46,11 @@ class Record(db.Model):
             "image": self.image
         }
 
+
+
+    def format_date(self,date_string):
+        date = datetime.strptime(date_string, "%Y-%m-%dT%H:%M:%S%z")
+        return date.strftime("%Y-%m-%d %H:%M:20")
 def insert_record(record):
     db.session.add(record)
     db.session.commit()
@@ -69,3 +77,8 @@ def update_record_by_id(id, **kwargs):
 
 def select_all_records():
     return db.session.query(Record).all()
+
+# def format_date(date_string):
+#     date = datetime.strptime(date_string, "%Y-%m-%dT%H:%M:%S%z")
+#     return date.strftime("%Y-%m-%d %H:%M:%S")
+# if "__main__" == __name__:
