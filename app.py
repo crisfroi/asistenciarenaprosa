@@ -425,7 +425,7 @@ def get_all_log_from_db():
     records = select_all_records()
 
     records = [record.to_dict() for record in records]
-    print(records)
+    # print(records)
     pageInfo=PageInfo(records,5)
     # print(pageInfo)
     return jsons.dump(Msg.success().add("pageInfo", pageInfo))

@@ -32,8 +32,7 @@ class Record(db.Model):
                f"temperature={self.temperature}, image={self.image}]"
 
     def to_dict(self):
-        print("self.records_time")
-        print(self.records_time)
+
         return {
             "id": self.id,
             "enroll_id": self.enroll_id,
