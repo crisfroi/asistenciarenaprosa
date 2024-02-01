@@ -783,7 +783,7 @@ def get_device_info_websocket(json_node, sock_):
 
         d1 = get_device_by_serial_num(sn)
 
-        print(d1.serial_num)
+        # print(d1.serial_num)
         if d1 is None:
             i = insert_device(sn, 1)
             print(i)
@@ -851,12 +851,15 @@ def get_attendance(json_node, conn):
                 obj["resultStatus"] = 1
             obj["IdentifyType"] = "0"
             obj["SN"] = sn
-            if record["image"]:
-                pic_name = str(uuid.uuid4())
-                obj["face_base64"] = record["image"]
-                flag = base64_to_image(record["image"], pic_name)
-                # if flag:
-                records["image"] = pic_name + ".jpg"
+            try:
+                if record["image"]:
+                    pic_name = str(uuid.uuid4())
+                    obj["face_base64"] = record["image"]
+                    flag = base64_to_image(record["image"], pic_name)
+                    # if flag:
+                    records["image"] = pic_name + ".jpg"
+            except:
+                pass
             print("records====1")
             print(records)
             record_all.append(records)
