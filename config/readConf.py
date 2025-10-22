@@ -1,48 +1,54 @@
 import configparser
 import os
+import sys
+
+# La ruta base se define como la ubicación de este script.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Nombre del archivo de configuración.
+CONFIG_FILENAME = 'set.conf' 
+
 class readConf(object):
+    
+    def _read_config(self):
+        """Función interna para leer y verificar el archivo de configuración."""
+        
+        # Construye la ruta de forma multiplataforma: BASE_DIR/set.conf
+        config_path = os.path.join(BASE_DIR, CONFIG_FILENAME)
+        
+        config = configparser.ConfigParser()
+        
+        # Lee el archivo de configuración
+        files_read = config.read(config_path, encoding="utf-8")
+        
+        # Comprobación de Error Crítica: evita el NoSectionError
+        if not files_read:
+            raise FileNotFoundError(
+                f"ERROR: El archivo '{CONFIG_FILENAME}' no se encontró o no se pudo leer. "
+                f"Ruta intentada: {config_path}. "
+                f"Asegúrese de que '{CONFIG_FILENAME}' esté en la misma carpeta que este script."
+            )
+        return config
+
+    # --- Métodos de la clase ---
 
     def GetwebsocketParam(self):
-        current_directory = os.getcwd()
-        config = configparser.ConfigParser()   # 创建对象
-        config.read(f"{current_directory}\\config\\set.conf", encoding="utf-8")  # 读取配置文件，如果配置文件不存在则创建
-        val = config.get('websocket', 'port')  # 获取指定节点的指定key的value
-        return  val
-    def GetDBParam(self):
-        current_directory = os.getcwd()
-        print(current_directory)
-        config = configparser.ConfigParser()   # 创建对象
-        config.read(f"{current_directory}\\config\\set.conf", encoding="utf-8")  # 读取配置文件，如果配置文件不存在则创建
-        url = config.get('db', 'url')  # 获取指定节点的指定key的value
-        print(url)
-        # username = config.get('db', 'username')
-        # password = config.get('db', 'password')
-        return  url
-    def GetUploadParam(self):
-        path_="C:/dynamicface/picture/"
-        return  path_
-if __name__ == "__main__":
-    # config = configparser.ConfigParser()  # 创建对象
-    # config.read("set.conf", encoding="utf-8")  # 读取配置文件，如果配置文件不存在则创建
-    # # 查询类方法
-    # secs = config.sections()  # 获取所有的节点名称
-    # print("所有的节点名称:", secs)
-    #
-    # val = config.has_section('websocket')  # 检查指定节点是否存在，返回True或False
-    # print("指定节点是否存在:", val)
-    # val = config.has_option('websocket', 'port')  # 检查指定节点中是否存在某个key，返回True或False
-    # print("指定节点中是否存在某个key:", val)
-    # val = config.has_option('websocket', 'host')  # 检查指定节点中是否存在某个key，返回True或False
-    # print("指定节点中是否存在某个key:", val)
-    #
-    # item_list = config.items('websocket')  # 获取指定节点的键值对
-    # print("指定节点的键值对:", item_list)
-    # val = config.get('websocket', 'host')  # 获取指定节点的指定key的value
-    # print("指定节点的指定key的value:", val)
-    #
-    # val = config.get('db', 'url')  # 获取指定节点的指定key的value
-    # print("指定节点的指定key的value:", val)
+        config = self._read_config()
+        val = config.get('websocket', 'port')
+        return val
 
+    def GetDBParam(self):
+        config = self._read_config()
+        url = config.get('db', 'url')
+        print(url)
+        return url
+
+    # Se eliminó la función GetUploadParam según tu solicitud.
+
+if __name__ == "__main__":
     read = readConf()
-    print(read.GetwebsocketParam())
-    print(read.GetDBParam())
+    try:
+        print("Puerto WebSocket:", read.GetwebsocketParam())
+        print("URL de Base de Datos:", read.GetDBParam())
+    except Exception as e:
+        print(f"Error al iniciar: {e}")
