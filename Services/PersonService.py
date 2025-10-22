@@ -151,7 +151,7 @@ class PersonServiceImpl():
 
             self.machine_command.insert(machine_command)
 
-    def is_number(s):
+    def is_number(self,s):
         try:
             float(s)
             return True
